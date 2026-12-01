@@ -2,6 +2,7 @@ from typing import Optional
 
 import bcrypt
 
+from src.domain.exceptions import DadosInvalidos
 from src.domain.models import PapelUsuario, Usuario
 from src.domain.ports import UsuarioRepositoryPort
 
@@ -13,14 +14,14 @@ class AutenticacaoService:
     def registrar_usuario(self, username: str, password: str, papel: PapelUsuario) -> Usuario:
         username = username.strip()
         if not username:
-            raise ValueError("Nome de usuário é obrigatório.")
+            raise DadosInvalidos("Nome de usuário é obrigatório.")
         if not password:
-            raise ValueError("Senha é obrigatória.")
+            raise DadosInvalidos("Senha é obrigatória.")
         if len(password.encode("utf-8")) > 72:
             # Limite do algoritmo bcrypt (versões recentes lançam erro acima disso)
-            raise ValueError("Senha muito longa (máximo de 72 bytes).")
+            raise DadosInvalidos("Senha muito longa (máximo de 72 bytes).")
         if self._usuario_repo.buscar_por_username(username):
-            raise ValueError("Nome de usuário já existe.")
+            raise DadosInvalidos("Nome de usuário já existe.")
 
         hashed_password = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 

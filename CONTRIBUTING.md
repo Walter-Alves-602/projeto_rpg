@@ -38,13 +38,13 @@ com a descrição em **português**.
 
 ### Escopos sugeridos
 
-`domain`, `app` (casos de uso), `infra`, `db`, `webapi`, `templates`, `deps`, `tests`, `docs`.
+`domain`, `app` (casos de uso), `infra`, `db`, `api`, `deps`, `tests`, `docs`.
 O escopo é opcional.
 
 ### Exemplos
 
 ```
-feat(webapi): adiciona rota para criar mesa
+feat(api): adiciona rota para criar mesa
 fix(domain): corrige cálculo de PV por nível
 build(deps): remove dependências do Flet
 refactor(app)!: move regras de permissão para os casos de uso

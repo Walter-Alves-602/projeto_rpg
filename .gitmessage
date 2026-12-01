@@ -22,13 +22,13 @@
 #   revert   reverte um commit anterior
 #
 # Escopos sugeridos (opcional):
-#   domain, app, infra, db, webapi, templates, deps, tests, docs
+#   domain, app, infra, db, api, deps, tests, docs
 #
 # Use "!" após o tipo/escopo quando houver mudança incompatível
 # e explique no rodapé "BREAKING CHANGE:".
 #
 # Exemplos:
-#   feat(webapi): adiciona rota para criar mesa
+#   feat(api): adiciona rota para criar mesa
 #   fix(domain): corrige cálculo de PV por nível
 #   build(deps): remove dependências do Flet
 #

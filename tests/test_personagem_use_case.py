@@ -58,7 +58,7 @@ def test_habilidade_extra(uc):
     with pytest.raises(PermissionError):
         uc.adicionar_habilidade_extra(p.id, "Outra", "x", "intruso")
     habilidades = uc.obter_habilidades_com_descricao(uc.buscar_personagem_por_id(p.id))
-    assert {"nome": "Fúria", "descricao": "desc"} in habilidades
+    assert {"nome": "Fúria", "descricao": "desc", "tipo": "extra"} in habilidades
     assert all(isinstance(h["descricao"], str) for h in habilidades)
 
 

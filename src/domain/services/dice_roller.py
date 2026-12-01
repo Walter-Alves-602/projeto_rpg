@@ -1,6 +1,16 @@
 import re
+from dataclasses import dataclass
 from random import randint
-from typing import Tuple, Union
+from typing import List, Tuple, Union
+
+
+@dataclass(frozen=True)
+class ResultadoRolagem:
+    notacao: str
+    rolagens: List[int]
+    modificador: int
+    total: int
+
 
 # NdM, NdM+X, NdM-X, dM (N assume 1). Espaços são ignorados.
 _NOTACAO_REGEX = re.compile(r"^(\d*)d(\d+)([+-]\d+)?$", re.IGNORECASE)
@@ -41,6 +51,18 @@ class DiceRoller:
         """Rola dados a partir de uma notação como '2d6+3'."""
         num_dice, num_sides, mod = DiceRoller.parse_notation(dice_notation)
         return DiceRoller.roll_by_params(num_sides, num_dice, mod)
+
+    @staticmethod
+    def roll_detailed(dice_notation: str) -> "ResultadoRolagem":
+        """Rola a notação e devolve cada dado individualmente, além do total."""
+        num_dice, num_sides, mod = DiceRoller.parse_notation(dice_notation)
+        rolagens = [randint(1, num_sides) for _ in range(num_dice)]
+        return ResultadoRolagem(
+            notacao=f"{num_dice}d{num_sides}{mod:+d}" if mod else f"{num_dice}d{num_sides}",
+            rolagens=rolagens,
+            modificador=mod,
+            total=sum(rolagens) + mod,
+        )
 
     @staticmethod
     def roll(arg1: Union[int, str], num_dice: int = 1, mod: int = 0) -> int:

@@ -4,41 +4,43 @@ import uuid
 
 import pytest
 
-# O banco precisa ser definido ANTES de importar webapi (as dependências o criam na importação).
+# O banco precisa ser definido ANTES de importar a API (as dependências o criam na importação).
 _TMP_DIR = tempfile.mkdtemp(prefix="rpg_tests_")
 os.environ["RPG_DB_PATH"] = os.path.join(_TMP_DIR, "test.db")
-os.environ.setdefault("SECRET_KEY", "chave-de-teste")
+os.environ.setdefault("SECRET_KEY", "chave-de-teste-com-pelo-menos-32-bytes!!")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from webapi.main import app  # noqa: E402
+from api.main import app  # noqa: E402
 
-
-def _nome_unico(prefixo: str) -> str:
-    return f"{prefixo}_{uuid.uuid4().hex[:8]}"
+API = "/api/v1"
 
 
 @pytest.fixture
 def anonimo():
-    return TestClient(app, follow_redirects=False)
+    return TestClient(app)
 
 
 @pytest.fixture
 def novo_cliente():
-    """Fábrica de clientes HTTP já registrados, cada um com seu próprio cookie de sessão."""
-    def _criar(papel: str = "JOGADOR"):
-        cliente = TestClient(app, follow_redirects=False)
-        username = _nome_unico(papel.lower())
-        r = cliente.post("/register", data={"username": username, "password": "senha123", "role": papel})
-        assert r.status_code == 303, r.text
+    """Fábrica de clientes já registrados, cada um com seu token no cabeçalho Authorization."""
+    def _criar(papel: str = "jogador"):
+        cliente = TestClient(app)
+        username = f"{papel}_{uuid.uuid4().hex[:8]}"
+        r = cliente.post(f"{API}/auth/register", json={"username": username, "password": "senha123", "papel": papel})
+        assert r.status_code == 201, r.text
+        corpo = r.json()
+        cliente.headers["Authorization"] = f"Bearer {corpo['access_token']}"
         cliente.username = username
+        cliente.usuario_id = corpo["usuario"]["id"]
         return cliente
     return _criar
 
 
-def criar_personagem(cliente, nome="Thorin", raca="Anão da Montanha", classe="Guerreiro", **attrs):
-    dados = {"nome": nome, "raca_nome": raca, "classe_nome": classe, "nivel": 1,
+def criar_personagem(cliente, **extra) -> dict:
+    dados = {"nome": "Thorin", "raca_nome": "Anão da Montanha", "classe_nome": "Guerreiro", "nivel": 1,
              "forca": 15, "destreza": 12, "constituicao": 14, "inteligencia": 8, "sabedoria": 10, "carisma": 10}
-    dados.update(attrs)
-    r = cliente.post("/criar_personagem", data=dados)
-    assert r.status_code == 303, r.text
+    dados.update(extra)
+    r = cliente.post(f"{API}/personagens", json=dados)
+    assert r.status_code == 201, r.text
+    return r.json()

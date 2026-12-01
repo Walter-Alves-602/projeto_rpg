@@ -1,6 +1,6 @@
 from typing import List, Optional
 
-from src.domain.exceptions import RecursoNaoEncontrado
+from src.domain.exceptions import DadosInvalidos, RecursoNaoEncontrado
 from src.domain.models import Mesa, PapelUsuario, Personagem
 from src.domain.ports import MesaRepositoryPort, PersonagemRepositoryPort, UsuarioRepositoryPort
 
@@ -43,7 +43,7 @@ class GerenciarMesaUseCase:
             raise PermissionError("Apenas usuários com o papel de 'mestre' podem criar mesas.")
         nome = nome.strip()
         if not nome:
-            raise ValueError("O nome da mesa é obrigatório.")
+            raise DadosInvalidos("O nome da mesa é obrigatório.")
 
         nova_mesa = Mesa(nome=nome, descricao=descricao.strip(), mestres=[mestre_id])
         self.mesa_repository.salvar(nova_mesa)
@@ -61,9 +61,9 @@ class GerenciarMesaUseCase:
 
         usuario_a_adicionar = self.usuario_repository.buscar_por_username(username_adicionar.strip())
         if not usuario_a_adicionar:
-            raise ValueError(f'Usuário "{username_adicionar}" não encontrado.')
+            raise DadosInvalidos(f'Usuário "{username_adicionar}" não encontrado.')
         if usuario_a_adicionar.id in mesa.mestres or usuario_a_adicionar.id in mesa.jogadores:
-            raise ValueError(f'Usuário "{username_adicionar}" já faz parte da mesa.')
+            raise DadosInvalidos(f'Usuário "{username_adicionar}" já faz parte da mesa.')
 
         papel = papel or usuario_a_adicionar.papel
         if papel == PapelUsuario.MESTRE:
@@ -76,9 +76,9 @@ class GerenciarMesaUseCase:
         mesa = self._buscar_mesa(mesa_id)
         self._exigir_mestre(mesa, mestre_id, "Apenas mestres da mesa podem remover usuários.")
         if usuario_remover_id == mestre_id:
-            raise ValueError("Você não pode remover a si mesmo da mesa.")
+            raise DadosInvalidos("Você não pode remover a si mesmo da mesa.")
         if usuario_remover_id not in mesa.mestres and usuario_remover_id not in mesa.jogadores:
-            raise ValueError("Usuário não faz parte desta mesa.")
+            raise DadosInvalidos("Usuário não faz parte desta mesa.")
 
         mesa.mestres = [u for u in mesa.mestres if u != usuario_remover_id]
         mesa.jogadores = [u for u in mesa.jogadores if u != usuario_remover_id]
