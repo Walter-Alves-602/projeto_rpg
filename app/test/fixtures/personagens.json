@@ -1,0 +1,12 @@
+[
+  {
+    "id": "6fd71bb3-ef22-4b20-ba24-a5c67bd0c4b8",
+    "nome": "Lyra Alvorada",
+    "jogador": "e3d8a9e8-4e6a-435c-a7c4-9ce990dc6d81",
+    "raca_nome": "Humano",
+    "classe_nome": "Clérigo",
+    "nivel": 6,
+    "pontos_de_vida_atual": 43,
+    "pontos_de_vida_max": 45
+  }
+]

@@ -1,0 +1,305 @@
+{
+  "id": "6fd71bb3-ef22-4b20-ba24-a5c67bd0c4b8",
+  "nome": "Lyra Alvorada",
+  "jogador": "e3d8a9e8-4e6a-435c-a7c4-9ce990dc6d81",
+  "raca_nome": "Humano",
+  "classe_nome": "Clérigo",
+  "nivel": 6,
+  "pontos_de_experiencia": 0,
+  "forca": 11,
+  "destreza": 14,
+  "constituicao": 14,
+  "inteligencia": 12,
+  "sabedoria": 18,
+  "carisma": 13,
+  "modificadores": {
+    "forca": 0,
+    "destreza": 2,
+    "constituicao": 2,
+    "inteligencia": 1,
+    "sabedoria": 4,
+    "carisma": 1
+  },
+  "pontos_de_vida_max": 45,
+  "pontos_de_vida_atual": 43,
+  "pontos_de_vida_temporarios": 0,
+  "deslocamento": 9.0,
+  "bonus_proficiencia": 3,
+  "classe_armadura": 18,
+  "ajuste_ca": 0,
+  "iniciativa": 2,
+  "pericias": [
+    {
+      "nome": "Acrobacia",
+      "atributo": "destreza",
+      "proficiente": false,
+      "valor": 2
+    },
+    {
+      "nome": "Adestrar Animais",
+      "atributo": "sabedoria",
+      "proficiente": false,
+      "valor": 4
+    },
+    {
+      "nome": "Arcanismo",
+      "atributo": "inteligencia",
+      "proficiente": false,
+      "valor": 1
+    },
+    {
+      "nome": "Atletismo",
+      "atributo": "forca",
+      "proficiente": false,
+      "valor": 0
+    },
+    {
+      "nome": "Atuação",
+      "atributo": "carisma",
+      "proficiente": false,
+      "valor": 1
+    },
+    {
+      "nome": "Enganação",
+      "atributo": "carisma",
+      "proficiente": false,
+      "valor": 1
+    },
+    {
+      "nome": "Furtividade",
+      "atributo": "destreza",
+      "proficiente": false,
+      "valor": 2
+    },
+    {
+      "nome": "História",
+      "atributo": "inteligencia",
+      "proficiente": false,
+      "valor": 1
+    },
+    {
+      "nome": "Intimidação",
+      "atributo": "carisma",
+      "proficiente": false,
+      "valor": 1
+    },
+    {
+      "nome": "Intuição",
+      "atributo": "sabedoria",
+      "proficiente": false,
+      "valor": 4
+    },
+    {
+      "nome": "Investigação",
+      "atributo": "inteligencia",
+      "proficiente": false,
+      "valor": 1
+    },
+    {
+      "nome": "Medicina",
+      "atributo": "sabedoria",
+      "proficiente": true,
+      "valor": 7
+    },
+    {
+      "nome": "Natureza",
+      "atributo": "inteligencia",
+      "proficiente": false,
+      "valor": 1
+    },
+    {
+      "nome": "Percepção",
+      "atributo": "sabedoria",
+      "proficiente": false,
+      "valor": 4
+    },
+    {
+      "nome": "Persuasão",
+      "atributo": "carisma",
+      "proficiente": false,
+      "valor": 1
+    },
+    {
+      "nome": "Prestidigitação",
+      "atributo": "destreza",
+      "proficiente": false,
+      "valor": 2
+    },
+    {
+      "nome": "Religião",
+      "atributo": "inteligencia",
+      "proficiente": true,
+      "valor": 4
+    },
+    {
+      "nome": "Sobrevivência",
+      "atributo": "sabedoria",
+      "proficiente": false,
+      "valor": 4
+    }
+  ],
+  "pericias_escolhidas": [
+    "Medicina",
+    "Religião"
+  ],
+  "testes_de_resistencia": [
+    "Sabedoria",
+    "Carisma"
+  ],
+  "valores_testes_de_resistencia": {
+    "forca": 0,
+    "destreza": 2,
+    "constituicao": 2,
+    "inteligencia": 1,
+    "sabedoria": 7,
+    "carisma": 4
+  },
+  "habilidades": [
+    {
+      "nome": "Idiomas Adicionais",
+      "descricao": "Você pode falar, ler e escrever um idioma extra à sua escolha.",
+      "tipo": "racial"
+    }
+  ],
+  "proficiencias_armas": [
+    "Armas simples"
+  ],
+  "proficiencias_armaduras": [
+    "Armadura leve",
+    "Armadura média",
+    "Escudos"
+  ],
+  "ferramentas": [],
+  "linguas": [
+    "Comum"
+  ],
+  "inventario": [
+    {
+      "nome": "Cota de Malha",
+      "quantidade": 1,
+      "tipo": "armadura",
+      "descricao": "",
+      "peso_kg": 27.5,
+      "equipado": true,
+      "categoria_armadura": "pesada",
+      "ca_base": 16,
+      "bonus_ca": 0,
+      "id": "aca812c2-aaac-49b3-a819-7dc8eef8b357"
+    },
+    {
+      "nome": "Escudo com Símbolo Solar",
+      "quantidade": 1,
+      "tipo": "escudo",
+      "descricao": "Foco divino",
+      "peso_kg": null,
+      "equipado": true,
+      "categoria_armadura": null,
+      "ca_base": null,
+      "bonus_ca": 2,
+      "id": "8fc0e1f0-a728-42af-80e3-85daa4686fe7"
+    },
+    {
+      "nome": "Poção de Cura Maior",
+      "quantidade": 2,
+      "tipo": "consumivel",
+      "descricao": "Restaura 4d4+4 PV",
+      "peso_kg": null,
+      "equipado": false,
+      "categoria_armadura": null,
+      "ca_base": null,
+      "bonus_ca": 0,
+      "id": "cd4dfa73-6c48-4f72-9550-c3a1e3bd1563"
+    }
+  ],
+  "peso_total_kg": 27.5,
+  "moedas": {
+    "pc": 18,
+    "pp": 35,
+    "pe": 0,
+    "po": 142,
+    "pl": 0
+  },
+  "anotacoes": "",
+  "caracteristicas_de_classe": [
+    {
+      "nivel": 1,
+      "nome": "Conjuração (Clérigo)"
+    },
+    {
+      "nivel": 1,
+      "nome": "Domínio Divino (escolha)"
+    },
+    {
+      "nivel": 2,
+      "nome": "Canalizar Divindade (1 uso)"
+    },
+    {
+      "nivel": 2,
+      "nome": "Característica de Domínio"
+    },
+    {
+      "nivel": 4,
+      "nome": "Aumento de Atributo"
+    },
+    {
+      "nivel": 5,
+      "nome": "Destruir Mortos-Vivos (ND 1/2)"
+    },
+    {
+      "nivel": 6,
+      "nome": "Característica de Domínio"
+    },
+    {
+      "nivel": 6,
+      "nome": "Canalizar Divindade (2 usos)"
+    }
+  ],
+  "xp_proximo_nivel": 23000,
+  "conjuracao": {
+    "atributo": "sabedoria",
+    "cd_magia": 15,
+    "bonus_ataque_magico": 7,
+    "espacos": [
+      {
+        "circulo": 1,
+        "total": 4,
+        "usados": 0,
+        "disponiveis": 4
+      },
+      {
+        "circulo": 2,
+        "total": 3,
+        "usados": 0,
+        "disponiveis": 3
+      },
+      {
+        "circulo": 3,
+        "total": 3,
+        "usados": 0,
+        "disponiveis": 3
+      }
+    ],
+    "magias_conhecidas": [
+      {
+        "nome": "Bênção",
+        "nivel": 1,
+        "escola": "Encantamento",
+        "tempo_conjuracao": "1 ação",
+        "alcance": "30 pés",
+        "componentes": [
+          "V",
+          "S",
+          "M (um aspersor de água benta ou pó de prata sagrada)"
+        ],
+        "duracao": "Concentração, até 1 minuto",
+        "descricao": "Você toca até três criaturas à sua escolha dentro do alcance. Toda vez que um alvo realizar uma jogada de ataque ou um teste de resistência antes da magia terminar, o alvo pode jogar 1d4 e adicionar o número rolado ao total da jogada de ataque ou teste de resistência.",
+        "classes": [
+          "Clérigo",
+          "Paladino"
+        ],
+        "em_niveis_superiores": "Para cada nível de magia acima do 1º, você pode afetar uma criatura adicional."
+      }
+    ]
+  },
+  "pode_editar": true
+}

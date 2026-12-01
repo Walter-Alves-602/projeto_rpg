@@ -1,4 +1,4 @@
-# RPG — Ficha Digital D&D 5e (API)
+# Grimório 5e — Ficha Digital D&D 5e
 
 [![CI](https://github.com/Walter-Alves-602/projeto_rpg/actions/workflows/ci.yml/badge.svg)](https://github.com/Walter-Alves-602/projeto_rpg/actions/workflows/ci.yml)
 
@@ -8,6 +8,12 @@ consumida por um app Android (Flutter), mas independente de qualquer interface.
 
 O servidor aplica as regras do sistema: bônus raciais, PV por nível, modificadores, proficiência, perícias,
 testes de resistência, CA e iniciativa. O app só exibe e envia as alterações.
+
+| Parte | Pasta | Tecnologia |
+|---|---|---|
+| **API** (este documento) | `api/`, `src/` | Python, FastAPI, PostgreSQL, arquitetura hexagonal |
+| **App Android** | [`app/`](app/README.md) | Flutter, Riverpod, go_router |
+| **Design** | [`docs/design/`](docs/design/grimorio-5e.html) | Telas e tokens visuais (gerados no Google Stitch) |
 
 ## Executando
 

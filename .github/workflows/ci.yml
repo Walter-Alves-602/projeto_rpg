@@ -3,6 +3,7 @@
 # Jobs (rodam em paralelo):
 #   testes  -> todos os testes, incluindo os de contrato e a API contra um PostgreSQL real
 #   docker  -> constrói a imagem de produção e faz um teste de fumaça (sobe e responde)
+#   app     -> análise estática e testes do app Flutter (pasta app/)
 #
 # O PostgreSQL usado aqui é um container temporário do próprio GitHub (service container):
 # não precisa de segredos nem toca no Neon.
@@ -108,3 +109,31 @@ jobs:
       - name: Logs do container (em caso de falha)
         if: failure()
         run: docker logs api
+
+  app:
+    name: App Flutter (análise e testes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Versão fixa, igual à usada no desenvolvimento, para o resultado ser reproduzível
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Análise estática
+        run: flutter analyze
+
+      # Os testes usam dublês no lugar da API: não acessam a internet nem o servidor
+      - name: Testes
+        run: flutter test

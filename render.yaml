@@ -14,6 +14,11 @@ services:
     healthCheckPath: /health
     # Só publica depois que o CI (GitHub Actions) passar no commit
     autoDeployTrigger: checksPass
+    # Monorepo: commits que mexem apenas no app Flutter ou na documentação não geram deploy da API
+    buildFilter:
+      ignoredPaths:
+        - app/**
+        - docs/**
     envVars:
       # Connection string do Neon (branch de PRODUÇÃO, nunca o de testes). Preenchida no painel.
       - key: DATABASE_URL
