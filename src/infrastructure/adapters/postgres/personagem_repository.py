@@ -15,7 +15,7 @@ from src.infrastructure.persistence.postgres import PostgresDatabase
 _CAMPOS_JSON = {
     "habilidades_raciais", "habilidades_extras", "proficiencias_armas", "proficiencias_armaduras",
     "testes_de_resistencia", "pericias_escolhidas", "inventario", "linguas", "ferramentas",
-    "magias_conhecidas", "espacos_de_magia_usados",
+    "magias_conhecidas", "espacos_de_magia_usados", "moedas",
 }
 # Ordem fixa das colunas, derivada do próprio modelo: um campo novo na entidade exige
 # apenas a coluna correspondente numa nova migração.

@@ -10,6 +10,7 @@ from src.infrastructure.adapters.data_files.classes_data import _CLASSES_DATA
 def _para_classe(nome: str, dados: dict) -> Classe:
     """Traduz o dicionário do arquivo de dados para a entidade. Classes sem "conjuracao" não conjuram."""
     conjuracao = dados.get("conjuracao") or {}
+    defesa = dados.get("defesa_sem_armadura") or {}
     return Classe(
         nome=nome,
         dado_de_vida=dados.get("dado_de_vida", "1d8"),
@@ -22,6 +23,8 @@ def _para_classe(nome: str, dados: dict) -> Classe:
         habilidades_por_nivel=dados.get("habilidades_por_nivel", {}),
         tipo_conjurador=TipoConjurador(conjuracao.get("tipo", TipoConjurador.NENHUM.value)),
         atributo_conjuracao=chave_do_atributo(conjuracao["atributo"]) if conjuracao else None,
+        defesa_sem_armadura=chave_do_atributo(defesa["atributo"]) if defesa else None,
+        defesa_sem_armadura_com_escudo=defesa.get("com_escudo", True),
     )
 
 

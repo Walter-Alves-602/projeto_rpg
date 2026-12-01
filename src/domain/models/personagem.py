@@ -7,12 +7,13 @@ de magia este nível dá" (vem da Classe) ou "quem pode editar" (vem das Mesas),
 dados por parâmetro ou ficam nos casos de uso.
 """
 import uuid
-from typing import Dict, List
+from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.domain.exceptions import DadosInvalidos, RecursoNaoEncontrado
 from src.domain.models.atributos import ATRIBUTOS, NIVEL_MAX, NOMES_ATRIBUTOS, calcular_modificador
+from src.domain.models.inventario import CategoriaArmadura, ItemInventario, Moedas, TipoItem
 from src.domain.models.pericia import Pericia
 
 TAMANHO_MAX_ANOTACOES = 10_000
@@ -61,7 +62,9 @@ class Personagem(BaseModel):
     proficiencias_armaduras: List[str] = Field(default_factory=list)
     testes_de_resistencia: List[str] = Field(default_factory=list)  # nomes exibidos: "Força", "Carisma"...
     pericias_escolhidas: List[str] = Field(default_factory=list)
-    inventario: List[str] = Field(default_factory=list)
+    inventario: List[ItemInventario] = Field(default_factory=list)
+    moedas: Moedas = Field(default_factory=Moedas)
+    ajuste_ca: int = 0  # bônus/penalidade manual na CA (magias, talentos, itens não modelados)
     linguas: List[str] = Field(default_factory=list)
     ferramentas: List[str] = Field(default_factory=list)
 
@@ -69,6 +72,14 @@ class Personagem(BaseModel):
     # círculo -> espaços já gastos desde o último descanso (o MÁXIMO vem da Classe)
     espacos_de_magia_usados: Dict[int, int] = Field(default_factory=dict)
     anotacoes: str = ""
+
+    @field_validator("inventario", mode="before")
+    @classmethod
+    def _converter_inventario_antigo(cls, valor: Any) -> Any:
+        """Compatibilidade: versões antigas guardavam o inventário como lista de nomes (strings)."""
+        if isinstance(valor, list):
+            return [{"nome": item} if isinstance(item, str) else item for item in valor]
+        return valor
 
     # ------------------------------------------------------------------ valores derivados
 
@@ -89,10 +100,43 @@ class Personagem(BaseModel):
     def iniciativa(self) -> int:
         return calcular_modificador(self.destreza)
 
+    def classe_armadura(
+        self, defesa_sem_armadura: Optional[str] = None, defesa_sem_armadura_com_escudo: bool = True
+    ) -> int:
+        """
+        CA pelas regras do Livro do Jogador, usando os itens EQUIPADOS:
+
+        - com armadura: leve = base + DES; média = base + DES (máx. +2); pesada = base;
+        - sem armadura: 10 + DES, ou a Defesa sem Armadura da classe, que soma mais um atributo
+          (`defesa_sem_armadura`, ex.: "constituicao" no Bárbaro, "sabedoria" no Monge);
+        - depois soma o `bonus_ca` dos itens equipados (escudo, Anel de Proteção...) e o `ajuste_ca`.
+
+        Os parâmetros vêm da Classe, que o caso de uso conhece; a entidade não acessa repositórios.
+        """
+        mod_des = calcular_modificador(self.destreza)
+        armadura = next((i for i in self._equipados() if i.tipo == TipoItem.ARMADURA), None)
+        tem_escudo = any(i.tipo == TipoItem.ESCUDO for i in self._equipados())
+
+        if armadura:
+            if armadura.categoria_armadura == CategoriaArmadura.LEVE:
+                base = armadura.ca_base + mod_des
+            elif armadura.categoria_armadura == CategoriaArmadura.MEDIA:
+                base = armadura.ca_base + min(mod_des, 2)
+            else:
+                base = armadura.ca_base
+        elif defesa_sem_armadura and (defesa_sem_armadura_com_escudo or not tem_escudo):
+            base = 10 + mod_des + calcular_modificador(getattr(self, defesa_sem_armadura))
+        else:
+            base = 10 + mod_des
+
+        return base + sum(i.bonus_ca for i in self._equipados()) + self.ajuste_ca
+
     @property
-    def classe_armadura(self) -> int:
-        """CA sem armadura (10 + mod. de Destreza). Armaduras ainda não são modeladas."""
-        return 10 + calcular_modificador(self.destreza)
+    def peso_total_kg(self) -> float:
+        return round(sum(i.peso_total_kg for i in self.inventario), 2)
+
+    def _equipados(self) -> List[ItemInventario]:
+        return [i for i in self.inventario if i.equipado]
 
     def eh_proficiente_em(self, pericia: Pericia) -> bool:
         return pericia.nome in self.pericias_escolhidas
@@ -128,9 +172,8 @@ class Personagem(BaseModel):
             raise DadosInvalidos("Pontos de experiência não podem ser negativos.")
         self.pontos_de_experiencia = xp
 
-    def definir_inventario(self, itens: List[str]) -> None:
-        """Substitui o inventário, descartando itens vazios."""
-        self.inventario = [item.strip() for item in itens if item.strip()]
+    def definir_ajuste_ca(self, ajuste: int) -> None:
+        self.ajuste_ca = ajuste
 
     def definir_anotacoes(self, texto: str) -> None:
         if len(texto) > TAMANHO_MAX_ANOTACOES:
@@ -181,6 +224,55 @@ class Personagem(BaseModel):
         self.nivel += 1
         self.pontos_de_vida_max += ganho_de_pv
         self.pontos_de_vida_atual += ganho_de_pv
+
+    # ------------------------------------------------------------------ inventário e moedas
+
+    def adicionar_item(self, item: ItemInventario) -> ItemInventario:
+        """Adiciona à mochila. Se o item vier equipado, aplica a mesma regra de equipamento."""
+        self._validar_equipamento(item)
+        self.inventario = [*self.inventario, item]
+        return item
+
+    def atualizar_item(self, item_id: str, **alteracoes: Any) -> ItemInventario:
+        """
+        Altera campos de um item (quantidade, equipado, descrição...).
+        Monta um item novo e validado em vez de mexer no atual: se a validação falhar, nada muda.
+        """
+        atual = self._buscar_item(item_id)
+        if "id" in alteracoes:
+            raise DadosInvalidos("O id do item não pode ser alterado.")
+        try:
+            novo = ItemInventario(**{**atual.model_dump(), **alteracoes})
+        except ValueError as e:  # erros de validação do Pydantic herdam de ValueError
+            raise DadosInvalidos(f"Item inválido: {e}") from e
+        self._validar_equipamento(novo, ignorar_id=item_id)
+        self.inventario = [novo if i.id == item_id else i for i in self.inventario]
+        return novo
+
+    def remover_item(self, item_id: str) -> None:
+        self._buscar_item(item_id)
+        self.inventario = [i for i in self.inventario if i.id != item_id]
+
+    def _buscar_item(self, item_id: str) -> ItemInventario:
+        item = next((i for i in self.inventario if i.id == item_id), None)
+        if not item:
+            raise RecursoNaoEncontrado("Item não encontrado no inventário.")
+        return item
+
+    def _validar_equipamento(self, item: ItemInventario, ignorar_id: Optional[str] = None) -> None:
+        """Só pode haver UMA armadura e UM escudo equipados ao mesmo tempo."""
+        if not item.equipado or item.tipo not in (TipoItem.ARMADURA, TipoItem.ESCUDO):
+            return
+        if any(i.equipado and i.tipo == item.tipo and i.id != ignorar_id for i in self.inventario):
+            raise DadosInvalidos(f"Já há um item do tipo '{item.tipo.value}' equipado. Desequipe-o primeiro.")
+
+    def alterar_moedas(self, **deltas: int) -> None:
+        """Ganho (positivo) ou gasto (negativo) por tipo de moeda: pc, pp, pe, po, pl."""
+        self.moedas = self.moedas.alterar(**deltas)
+
+    def definir_moedas(self, moedas: Moedas) -> None:
+        """Define os valores exatos (correção manual)."""
+        self.moedas = moedas
 
     # ------------------------------------------------------------------ habilidades extras
 

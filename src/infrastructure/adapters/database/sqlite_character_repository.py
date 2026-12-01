@@ -16,11 +16,12 @@ _CAMPOS_SIMPLES = [
     "id", "nome", "jogador", "raca_nome", "classe_nome", "nivel", "pontos_de_experiencia",
     "forca", "destreza", "constituicao", "inteligencia", "sabedoria", "carisma",
     "pontos_de_vida_max", "pontos_de_vida_atual", "pontos_de_vida_temporarios", "deslocamento", "anotacoes",
+    "ajuste_ca",
 ]
 _CAMPOS_JSON = [
     "habilidades_raciais", "habilidades_extras", "proficiencias_armas", "proficiencias_armaduras",
     "testes_de_resistencia", "pericias_escolhidas", "inventario", "linguas", "ferramentas",
-    "magias_conhecidas", "espacos_de_magia_usados",
+    "magias_conhecidas", "espacos_de_magia_usados", "moedas",
 ]
 _COLUNAS = _CAMPOS_SIMPLES + _CAMPOS_JSON
 

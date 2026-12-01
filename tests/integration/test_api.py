@@ -103,8 +103,10 @@ def test_atualizar_ficha_durante_o_jogo(novo_cliente):
     pid = criar_personagem(c)["id"]
     url = f"{API}/personagens/{pid}"
 
-    ficha = c.patch(url, json={"pontos_de_experiencia": 300, "inventario": ["Machado", " ", "Corda"]}).json()
-    assert ficha["pontos_de_experiencia"] == 300 and ficha["inventario"] == ["Machado", "Corda"]
+    ficha = c.patch(url, json={"pontos_de_experiencia": 300, "ajuste_ca": 1}).json()
+    assert ficha["pontos_de_experiencia"] == 300 and ficha["ajuste_ca"] == 1
+    # O inventário agora tem rotas próprias; enviá-lo no PATCH é recusado
+    assert c.patch(url, json={"inventario": ["Corda"]}).status_code == 422
 
     assert c.post(f"{url}/pv", json={"delta": -5}).json()["pontos_de_vida_atual"] == 8
     assert c.post(f"{url}/pv", json={"delta": -50}).json()["pontos_de_vida_atual"] == 0
@@ -242,3 +244,54 @@ def test_subir_nivel_pv_temporario_e_anotacoes(novo_cliente):
     ficha = c.patch(url, json={"anotacoes": "O vilão é o prefeito."}).json()
     assert ficha["anotacoes"] == "O vilão é o prefeito."
     assert ficha["xp_proximo_nivel"] == 2_700
+
+
+# ------------------------------------------------------------------ inventário, moedas, CA, prévia e mesas
+
+
+def test_inventario_moedas_e_ca(novo_cliente):
+    c = novo_cliente()
+    ficha = criar_personagem(c)  # guerreiro, DES 12 (mod +1)
+    url = f"{API}/personagens/{ficha['id']}"
+    assert ficha["classe_armadura"] == 11 and ficha["inventario"] == [] and ficha["moedas"]["po"] == 0
+
+    ficha = c.post(f"{url}/inventario", json={
+        "nome": "Cota de Malha", "tipo": "armadura", "categoria_armadura": "pesada", "ca_base": 16,
+        "equipado": True, "peso_kg": 27.5,
+    }).json()
+    ficha = c.post(f"{url}/inventario", json={"nome": "Escudo", "tipo": "escudo", "bonus_ca": 2, "equipado": True}).json()
+    assert ficha["classe_armadura"] == 18 and ficha["peso_total_kg"] == 27.5
+
+    escudo_id = next(i["id"] for i in ficha["inventario"] if i["nome"] == "Escudo")
+    assert c.patch(f"{url}/inventario/{escudo_id}", json={"equipado": False}).json()["classe_armadura"] == 16
+    assert c.post(f"{url}/inventario", json={"nome": "Outra", "tipo": "armadura", "categoria_armadura": "leve",
+                                             "ca_base": 11, "equipado": True}).status_code == 400
+    assert c.post(f"{url}/inventario", json={"nome": "Sem dados", "tipo": "armadura"}).status_code == 400
+    assert c.patch(f"{url}/inventario/{escudo_id}", json={"quantidade": 0}).status_code == 422
+    assert len(c.delete(f"{url}/inventario/{escudo_id}").json()["inventario"]) == 1
+    assert c.delete(f"{url}/inventario/{escudo_id}").status_code == 404
+
+    ficha = c.post(f"{url}/moedas", json={"po": 50, "pp": 7}).json()
+    ficha = c.post(f"{url}/moedas", json={"po": -15}).json()
+    assert (ficha["moedas"]["po"], ficha["moedas"]["pp"]) == (35, 7)
+    assert c.post(f"{url}/moedas", json={"pl": -1}).status_code == 400
+    assert c.patch(url, json={"moedas": {"po": 1}}).json()["moedas"] == {"pc": 0, "pp": 0, "pe": 0, "po": 1, "pl": 0}
+
+
+def test_previa_subir_nivel(novo_cliente):
+    c = novo_cliente()
+    pid = criar_personagem(c)["id"]  # guerreiro nível 1, CON 16 (+3)
+    previa = c.get(f"{API}/personagens/{pid}/subir-nivel/previa").json()
+    assert previa["proximo_nivel"] == 2 and previa["ganho_pv_media"] == 6 + 3
+    assert previa["novas_caracteristicas"] == ["Surto de Ação (1 uso)"]
+    assert previa["novos_espacos_de_magia"] == {}
+    assert c.get(f"{API}/personagens/{pid}").json()["nivel"] == 1
+
+
+def test_lista_de_mesas_com_mestres(novo_cliente):
+    mestre, jogador = novo_cliente("mestre"), novo_cliente()
+    mesa = mestre.post(f"{API}/mesas", json={"nome": "Crônicas de Valen"}).json()
+    mestre.post(f"{API}/mesas/{mesa['id']}/usuarios", json={"username": jogador.username})
+    [resumo] = jogador.get(f"{API}/mesas").json()
+    assert resumo["mestres"] == [{"id": mestre.usuario_id, "username": mestre.username}]
+    assert (resumo["quantidade_jogadores"], resumo["quantidade_personagens"], resumo["eh_mestre"]) == (1, 0, False)

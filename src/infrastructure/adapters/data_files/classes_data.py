@@ -5,6 +5,7 @@ from typing import Any, Dict
 _CLASSES_DATA: Dict[str, Dict[str, Any]] = {
     "Bárbaro": {
         "dado_de_vida": "1d12",
+        "defesa_sem_armadura": {"atributo": "Constituição", "com_escudo": True},
         "proficiencias_armas": ["Armas simples", "Armas marciais"],
         "proficiencias_armaduras": ["Armadura leve", "Armadura média", "Escudos"],
         "testes_de_resistencia": ["Força", "Constituição"],
@@ -314,6 +315,7 @@ _CLASSES_DATA: Dict[str, Dict[str, Any]] = {
     },
     "Monge": {
         "dado_de_vida": "1d8",
+        "defesa_sem_armadura": {"atributo": "Sabedoria", "com_escudo": False},
         "proficiencias_armas": ["Armas simples", "Espadas curtas"],
         "proficiencias_armaduras": [],
         "testes_de_resistencia": ["Força", "Destreza"],

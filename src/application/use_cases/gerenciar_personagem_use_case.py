@@ -6,13 +6,13 @@ Padrão seguido por todas as operações de alteração:
     2. delegar a regra para a entidade (`personagem.alterar_pontos_de_vida(...)`);
     3. salvar e devolver a ficha completa já recalculada (`_salvar`).
 """
-from typing import List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from src.application.dto import (AlteracoesPersonagem, CaracteristicaDeClasse, Conjuracao, DadosNovoPersonagem,
                                  EspacoDeMagia, FichaPersonagem, HabilidadeDescrita, PericiaCalculada,
-                                 ResultadoSubirNivel)
+                                 PreviaSubirNivel, ResultadoSubirNivel)
 from src.domain.exceptions import AcessoNegado, DadosInvalidos, RecursoNaoEncontrado
-from src.domain.models import ATRIBUTOS, Classe, Magia, Personagem, TipoConjurador
+from src.domain.models import ATRIBUTOS, Classe, ItemInventario, Magia, Personagem, TipoConjurador
 from src.domain.models.atributos import ATRIBUTO_MAX, ATRIBUTO_MIN, NIVEL_MAX, NIVEL_MIN
 from src.domain.models.progressao import xp_para_o_proximo_nivel
 from src.domain.ports import (ClasseRepositoryPort, HabilidadesRaciaisRepositoryPort, MagiaRepositoryPort,
@@ -136,8 +136,12 @@ class GerenciarPersonagemUseCase:
             personagem=personagem,
             modificadores=personagem.modificadores_atributo,
             bonus_proficiencia=personagem.bonus_proficiencia,
-            classe_armadura=personagem.classe_armadura,
+            classe_armadura=personagem.classe_armadura(
+                classe.defesa_sem_armadura if classe else None,
+                classe.defesa_sem_armadura_com_escudo if classe else True,
+            ),
             iniciativa=personagem.iniciativa,
+            peso_total_kg=personagem.peso_total_kg,
             pericias=pericias,
             valores_testes_de_resistencia={a: personagem.valor_teste_de_resistencia(a) for a in ATRIBUTOS},
             habilidades=habilidades,
@@ -179,8 +183,10 @@ class GerenciarPersonagemUseCase:
             personagem.definir_pontos_de_vida_temporarios(alteracoes.pontos_de_vida_temporarios)
         if alteracoes.pontos_de_experiencia is not None:
             personagem.definir_experiencia(alteracoes.pontos_de_experiencia)
-        if alteracoes.inventario is not None:
-            personagem.definir_inventario(alteracoes.inventario)
+        if alteracoes.moedas is not None:
+            personagem.definir_moedas(alteracoes.moedas)
+        if alteracoes.ajuste_ca is not None:
+            personagem.definir_ajuste_ca(alteracoes.ajuste_ca)
         if alteracoes.anotacoes is not None:
             personagem.definir_anotacoes(alteracoes.anotacoes)
         if alteracoes.pericias_escolhidas is not None:
@@ -199,6 +205,40 @@ class GerenciarPersonagemUseCase:
         personagem = self._buscar_para_editar(personagem_id, usuario_id)
         personagem.receber_pontos_de_vida_temporarios(valor)
         return self._salvar(personagem, usuario_id)
+
+    def previa_subir_nivel(self, personagem_id: str, usuario_id: str) -> PreviaSubirNivel:
+        """
+        Calcula o resultado de subir de nível sem salvar nada, para o app mostrar antes de confirmar.
+        Exige permissão de edição, pois é o primeiro passo de uma alteração.
+        """
+        personagem = self._buscar_para_editar(personagem_id, usuario_id)
+        classe = self._buscar_classe(personagem)
+        if personagem.nivel >= NIVEL_MAX:
+            raise DadosInvalidos(f"O personagem já está no nível máximo ({NIVEL_MAX}).")
+
+        proximo = personagem.nivel + 1
+        media = classe.ganho_de_pv_por_nivel(personagem.constituicao)
+        lados = DiceRoller.parse_notation(classe.dado_de_vida)[1]
+        espacos_atuais = classe.espacos_de_magia(personagem.nivel)
+        espacos_proximos = classe.espacos_de_magia(proximo)
+        return PreviaSubirNivel(
+            nivel_atual=personagem.nivel,
+            proximo_nivel=proximo,
+            dado_de_vida=classe.dado_de_vida,
+            ganho_pv_media=media,
+            ganho_pv_rolagem_min=classe.ganho_de_pv_por_nivel(personagem.constituicao, rolagem=1),
+            ganho_pv_rolagem_max=classe.ganho_de_pv_por_nivel(personagem.constituicao, rolagem=lados),
+            pv_max_atual=personagem.pontos_de_vida_max,
+            pv_max_com_media=personagem.pontos_de_vida_max + media,
+            novas_caracteristicas=classe.caracteristicas_no_nivel(proximo),
+            novos_espacos_de_magia={
+                c: qtd - espacos_atuais.get(c, 0)
+                for c, qtd in espacos_proximos.items()
+                if qtd > espacos_atuais.get(c, 0)
+            },
+            xp_atual=personagem.pontos_de_experiencia,
+            xp_proximo_nivel=xp_para_o_proximo_nivel(personagem.nivel),
+        )
 
     def subir_nivel(self, personagem_id: str, usuario_id: str, metodo: MetodoPV = "media") -> ResultadoSubirNivel:
         """
@@ -231,6 +271,37 @@ class GerenciarPersonagemUseCase:
             personagem.descanso_curto(recupera_espacos_de_magia=classe.tipo_conjurador == TipoConjurador.PACTO)
         else:
             raise DadosInvalidos("Tipo de descanso inválido: use 'curto' ou 'longo'.")
+        return self._salvar(personagem, usuario_id)
+
+    # ------------------------------------------------------------------ inventário e moedas
+
+    def adicionar_item(self, personagem_id: str, usuario_id: str, dados: Dict[str, Any]) -> FichaPersonagem:
+        """`dados` tem os campos de ItemInventario (sem `id`, que é gerado aqui)."""
+        personagem = self._buscar_para_editar(personagem_id, usuario_id)
+        try:
+            item = ItemInventario(**{k: v for k, v in dados.items() if k != "id"})
+        except ValueError as e:  # validação do Pydantic (ex.: armadura sem ca_base)
+            raise DadosInvalidos(f"Item inválido: {e}") from e
+        personagem.adicionar_item(item)
+        return self._salvar(personagem, usuario_id)
+
+    def atualizar_item(
+        self, personagem_id: str, usuario_id: str, item_id: str, alteracoes: Dict[str, Any]
+    ) -> FichaPersonagem:
+        """Atualização parcial de um item (ex.: {"equipado": true} ou {"quantidade": 1})."""
+        personagem = self._buscar_para_editar(personagem_id, usuario_id)
+        personagem.atualizar_item(item_id, **alteracoes)
+        return self._salvar(personagem, usuario_id)
+
+    def remover_item(self, personagem_id: str, usuario_id: str, item_id: str) -> FichaPersonagem:
+        personagem = self._buscar_para_editar(personagem_id, usuario_id)
+        personagem.remover_item(item_id)
+        return self._salvar(personagem, usuario_id)
+
+    def alterar_moedas(self, personagem_id: str, usuario_id: str, deltas: Dict[str, int]) -> FichaPersonagem:
+        """Ganho/gasto por tipo de moeda (ex.: {"po": -15, "pp": 3}). Falha se faltar dinheiro."""
+        personagem = self._buscar_para_editar(personagem_id, usuario_id)
+        personagem.alterar_moedas(**deltas)
         return self._salvar(personagem, usuario_id)
 
     # ------------------------------------------------------------------ habilidades extras

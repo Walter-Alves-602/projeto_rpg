@@ -8,9 +8,10 @@ from dataclasses import asdict
 from typing import Optional
 
 from api.schemas import (CaracteristicaDeClasseOut, ClasseOut, ConjuracaoOut, EspacoDeMagiaOut, FichaOut,
-                         HabilidadeOut, MagiaOut, MesaDetalheOut, PericiaOut, PersonagemResumoOut, RacaOut,
-                         SubirNivelOut, UsuarioMesaOut)
-from src.application.dto import Conjuracao, DetalhesMesa, FichaPersonagem, ResultadoSubirNivel
+                         HabilidadeOut, MagiaOut, MesaDetalheOut, MesaResumoOut, PericiaOut, PersonagemResumoOut,
+                         PreviaSubirNivelOut, RacaOut, SubirNivelOut, UsuarioMesaOut)
+from src.application.dto import (Conjuracao, DetalhesMesa, FichaPersonagem, PreviaSubirNivel, ResultadoSubirNivel,
+                                 ResumoMesa)
 from src.domain.models import Classe, Magia, Raca
 
 
@@ -52,6 +53,7 @@ def ficha_out(ficha: FichaPersonagem) -> FichaOut:
         bonus_proficiencia=ficha.bonus_proficiencia,
         classe_armadura=ficha.classe_armadura,
         iniciativa=ficha.iniciativa,
+        peso_total_kg=ficha.peso_total_kg,
         pericias=[PericiaOut(**asdict(p)) for p in ficha.pericias],
         valores_testes_de_resistencia=ficha.valores_testes_de_resistencia,
         habilidades=[HabilidadeOut(**asdict(h)) for h in ficha.habilidades],
@@ -62,12 +64,28 @@ def ficha_out(ficha: FichaPersonagem) -> FichaOut:
     )
 
 
+def previa_subir_nivel_out(previa: PreviaSubirNivel) -> PreviaSubirNivelOut:
+    return PreviaSubirNivelOut(**asdict(previa))
+
+
 def subir_nivel_out(resultado: ResultadoSubirNivel) -> SubirNivelOut:
     return SubirNivelOut(
         pv_ganho=resultado.pv_ganho,
         rolagem=resultado.rolagem,
         novas_caracteristicas=resultado.novas_caracteristicas,
         ficha=ficha_out(resultado.ficha),
+    )
+
+
+def mesa_resumo_out(resumo: ResumoMesa) -> MesaResumoOut:
+    return MesaResumoOut(
+        id=resumo.mesa.id,
+        nome=resumo.mesa.nome,
+        descricao=resumo.mesa.descricao,
+        eh_mestre=resumo.eh_mestre,
+        mestres=[UsuarioMesaOut(id=u.id, username=u.username) for u in resumo.mestres],
+        quantidade_jogadores=resumo.quantidade_jogadores,
+        quantidade_personagens=resumo.quantidade_personagens,
     )
 
 

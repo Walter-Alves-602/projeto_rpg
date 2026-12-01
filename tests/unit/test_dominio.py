@@ -40,7 +40,7 @@ def test_classe_valida_pericias():
 def test_personagem_valores_derivados():
     p = _personagem(nivel=5)
     assert p.bonus_proficiencia == 3
-    assert p.iniciativa == 2 and p.classe_armadura == 12
+    assert p.iniciativa == 2 and p.classe_armadura() == 12
     assert p.valor_pericia(Pericia(nome="Atletismo", atributo="forca")) == 3 + 3
     assert p.valor_pericia(Pericia(nome="Furtividade", atributo="destreza")) == 2
     assert p.valor_teste_de_resistencia("forca") == 6
@@ -71,8 +71,8 @@ def test_personagem_validacoes():
         p.renomear("  ")
     with pytest.raises(DadosInvalidos):
         p.definir_experiencia(-1)
-    p.definir_inventario(["Corda", "  ", " Tocha "])
-    assert p.inventario == ["Corda", "Tocha"]
+    p.definir_ajuste_ca(2)
+    assert p.ajuste_ca == 2
 
 
 def test_mesa_pertencimento():

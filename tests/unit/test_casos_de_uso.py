@@ -71,7 +71,7 @@ def test_atualizar_ficha(app, novo_usuario):
     pid = app.personagens.criar_personagem(dados_thorin(), jogador.id).personagem.id
 
     ficha = app.personagens.atualizar_personagem(
-        pid, jogador.id, AlteracoesPersonagem(pontos_de_vida_atual=99, pontos_de_experiencia=300, inventario=["Machado"])
+        pid, jogador.id, AlteracoesPersonagem(pontos_de_vida_atual=99, pontos_de_experiencia=300)
     )
     assert ficha.personagem.pontos_de_vida_atual == 13
     assert ficha.personagem.pontos_de_experiencia == 300
@@ -221,3 +221,76 @@ def test_pv_temporario_e_anotacoes(app, novo_usuario):
     )
     assert ficha.personagem.anotacoes == "Pista: o anel é falso"
     assert ficha.personagem.pontos_de_vida_temporarios == 4
+
+
+# ------------------------------------------------------------------ inventário, moedas, prévia e mesas
+
+
+def test_inventario_e_ca_pela_classe(app, novo_usuario):
+    jogador = novo_usuario()
+    # Bárbaro humano: CON 14 + 1 = 15 (mod. +2) e DES 12 + 1 = 13 (mod. +1)
+    pid = app.personagens.criar_personagem(
+        dados_thorin(raca_nome="Humano", classe_nome="Bárbaro", destreza=12, constituicao=14), jogador.id
+    ).personagem.id
+    ficha = app.personagens.obter_ficha(pid, jogador.id)
+    assert ficha.classe_armadura == 10 + 1 + 2  # Defesa sem Armadura do Bárbaro
+
+    ficha = app.personagens.adicionar_item(pid, jogador.id, {
+        "nome": "Brunea", "tipo": "armadura", "categoria_armadura": "media", "ca_base": 14,
+        "equipado": True, "peso_kg": 22.5,
+    })
+    assert ficha.classe_armadura == 14 + 1
+    assert ficha.peso_total_kg == 22.5
+
+    brunea = ficha.personagem.inventario[0]
+    ficha = app.personagens.atualizar_item(pid, jogador.id, brunea.id, {"equipado": False})
+    assert ficha.classe_armadura == 13
+    ficha = app.personagens.remover_item(pid, jogador.id, brunea.id)
+    assert ficha.personagem.inventario == []
+
+    with pytest.raises(DadosInvalidos):
+        app.personagens.adicionar_item(pid, jogador.id, {"nome": "Cota", "tipo": "armadura"})
+
+
+def test_moedas_pelo_caso_de_uso(app, novo_usuario):
+    jogador = novo_usuario()
+    pid = app.personagens.criar_personagem(dados_thorin(), jogador.id).personagem.id
+    ficha = app.personagens.alterar_moedas(pid, jogador.id, {"po": 20, "pp": 4})
+    assert (ficha.personagem.moedas.po, ficha.personagem.moedas.pp) == (20, 4)
+    with pytest.raises(DadosInvalidos):
+        app.personagens.alterar_moedas(pid, jogador.id, {"pl": -1})
+
+
+def test_previa_subir_nivel_nao_altera_o_personagem(app, novo_usuario):
+    jogador = novo_usuario()
+    pid = _mago(app, jogador.id)  # Mago nível 1, CON 14 (+1 humano = 15, mod +2)
+
+    previa = app.personagens.previa_subir_nivel(pid, jogador.id)
+    assert (previa.nivel_atual, previa.proximo_nivel, previa.dado_de_vida) == (1, 2, "1d6")
+    assert previa.ganho_pv_media == 4 + 2
+    assert (previa.ganho_pv_rolagem_min, previa.ganho_pv_rolagem_max) == (1 + 2, 6 + 2)
+    assert previa.pv_max_com_media == previa.pv_max_atual + 6
+    assert previa.novas_caracteristicas == ["Tradição Arcana (escolha)"]
+    assert previa.novos_espacos_de_magia == {1: 1}       # nível 2 do Mago: 3 espaços de 1º círculo (eram 2)
+    assert previa.xp_proximo_nivel == 300
+
+    assert app.personagens.obter_ficha(pid, jogador.id).personagem.nivel == 1  # nada foi salvo
+    resultado = app.personagens.subir_nivel(pid, jogador.id, "media")
+    assert resultado.pv_ganho == previa.ganho_pv_media
+
+    outro = novo_usuario()
+    with pytest.raises(AcessoNegado):
+        app.personagens.previa_subir_nivel(pid, outro.id)
+
+
+def test_lista_de_mesas_traz_mestres_e_contadores(app, novo_usuario):
+    mestre, jogador = novo_usuario(PapelUsuario.MESTRE), novo_usuario()
+    mesa_id = app.mesas.criar_mesa("Crônicas de Valen", "", mestre.id).mesa.id
+    app.mesas.adicionar_usuario(mesa_id, jogador.username, mestre.id)
+    pid = app.personagens.criar_personagem(dados_thorin(), jogador.id).personagem.id
+    app.mesas.adicionar_personagem(mesa_id, pid, jogador.id)
+
+    [resumo] = app.mesas.listar_mesas_do_usuario(jogador.id)
+    assert [m.username for m in resumo.mestres] == [mestre.username]
+    assert (resumo.quantidade_jogadores, resumo.quantidade_personagens, resumo.eh_mestre) == (1, 1, False)
+    assert app.mesas.listar_mesas_do_usuario(mestre.id)[0].eh_mestre

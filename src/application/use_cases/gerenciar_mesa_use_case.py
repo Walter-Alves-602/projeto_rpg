@@ -9,7 +9,7 @@ Regras de permissão:
 """
 from typing import List, Optional
 
-from src.application.dto import DetalhesMesa
+from src.application.dto import DetalhesMesa, ResumoMesa
 from src.domain.exceptions import AcessoNegado, DadosInvalidos, RecursoNaoEncontrado
 from src.domain.models import Mesa, PapelUsuario, Personagem
 from src.domain.ports import MesaRepositoryPort, PersonagemRepositoryPort, UsuarioRepositoryPort
@@ -67,9 +67,19 @@ class GerenciarMesaUseCase:
         self._mesas.salvar(mesa)
         return self.obter_detalhes_mesa(mesa.id, mestre_id)
 
-    def listar_mesas_do_usuario(self, usuario_id: str) -> List[Mesa]:
-        """Mesas em que o usuário participa (como mestre ou jogador)."""
-        return self._mesas.listar_por_usuario_id(usuario_id)
+    def listar_mesas_do_usuario(self, usuario_id: str) -> List[ResumoMesa]:
+        """Mesas em que o usuário participa (como mestre ou jogador), com os nomes dos mestres."""
+        resumos = []
+        for mesa in self._mesas.listar_por_usuario_id(usuario_id):
+            usuarios = {u.id: u for u in self._usuarios.buscar_por_mesa(mesa.id)}
+            resumos.append(ResumoMesa(
+                mesa=mesa,
+                mestres=[usuarios[uid] for uid in mesa.mestres if uid in usuarios],
+                quantidade_jogadores=len(mesa.jogadores),
+                quantidade_personagens=len(mesa.personagens),
+                eh_mestre=mesa.eh_mestre(usuario_id),
+            ))
+        return resumos
 
     def obter_detalhes_mesa(self, mesa_id: str, usuario_id: str) -> DetalhesMesa:
         """Carrega usuários e personagens da mesa. Só membros podem consultar."""

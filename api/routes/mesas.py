@@ -4,7 +4,7 @@ from typing import List
 from fastapi import APIRouter, Depends, Response, status
 
 from api.dependencies import gerenciar_mesa_uc, usuario_atual
-from api.mappers import mesa_detalhe_out
+from api.mappers import mesa_detalhe_out, mesa_resumo_out
 from api.schemas import (AdicionarPersonagemMesaIn, AdicionarUsuarioMesaIn, ErroOut, MesaCriarIn, MesaDetalheOut,
                          MesaResumoOut)
 from src.domain.models import Usuario
@@ -19,10 +19,7 @@ router = APIRouter(
 @router.get("", response_model=List[MesaResumoOut])
 def listar_minhas_mesas(usuario: Usuario = Depends(usuario_atual)):
     """Mesas em que o usuário é mestre ou jogador."""
-    return [
-        MesaResumoOut(id=m.id, nome=m.nome, descricao=m.descricao, eh_mestre=m.eh_mestre(usuario.id))
-        for m in gerenciar_mesa_uc.listar_mesas_do_usuario(usuario.id)
-    ]
+    return [mesa_resumo_out(r) for r in gerenciar_mesa_uc.listar_mesas_do_usuario(usuario.id)]
 
 
 @router.post("", response_model=MesaDetalheOut, status_code=status.HTTP_201_CREATED)

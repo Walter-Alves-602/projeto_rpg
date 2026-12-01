@@ -9,12 +9,13 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, Response, status
 
 from api.dependencies import gerenciar_personagem_uc, usuario_atual
-from api.mappers import ficha_out, subir_nivel_out
-from api.schemas import (AlterarPVIn, AprenderMagiaIn, ConjurarMagiaIn, DescansoIn, ErroOut, FichaOut,
-                         HabilidadeExtraIn, PersonagemAtualizarIn, PersonagemCriarIn, PersonagemResumoOut,
+from api.mappers import ficha_out, previa_subir_nivel_out, subir_nivel_out
+from api.schemas import (AlterarMoedasIn, AlterarPVIn, AprenderMagiaIn, ConjurarMagiaIn, DescansoIn, ErroOut,
+                         FichaOut, HabilidadeExtraIn, ItemInventarioAtualizarIn, ItemInventarioIn,
+                         PersonagemAtualizarIn, PersonagemCriarIn, PersonagemResumoOut, PreviaSubirNivelOut,
                          PVTemporarioIn, SubirNivelIn, SubirNivelOut)
 from src.application.dto import AlteracoesPersonagem, DadosNovoPersonagem
-from src.domain.models import Usuario
+from src.domain.models import Moedas, Usuario
 
 router = APIRouter(
     prefix="/personagens",
@@ -45,7 +46,10 @@ def obter_ficha(personagem_id: str, usuario: Usuario = Depends(usuario_atual)):
 @router.patch("/{personagem_id}", response_model=FichaOut)
 def atualizar_personagem(personagem_id: str, dados: PersonagemAtualizarIn, usuario: Usuario = Depends(usuario_atual)):
     """Atualização parcial: envie só os campos que mudaram. Campos fora da lista são recusados (422)."""
-    alteracoes = AlteracoesPersonagem(**dados.model_dump(exclude_unset=True, exclude_none=True))
+    campos = dados.model_dump(exclude_unset=True, exclude_none=True)
+    if "moedas" in campos:
+        campos["moedas"] = Moedas(**campos["moedas"])  # schema da API -> objeto de domínio
+    alteracoes = AlteracoesPersonagem(**campos)
     return ficha_out(gerenciar_personagem_uc.atualizar_personagem(personagem_id, usuario.id, alteracoes))
 
 
@@ -59,6 +63,12 @@ def alterar_pontos_de_vida(personagem_id: str, dados: AlterarPVIn, usuario: Usua
 def receber_pv_temporario(personagem_id: str, dados: PVTemporarioIn, usuario: Usuario = Depends(usuario_atual)):
     """Concede PV temporário. Não acumula: fica o maior entre o atual e o novo."""
     return ficha_out(gerenciar_personagem_uc.receber_pontos_de_vida_temporarios(personagem_id, usuario.id, dados.valor))
+
+
+@router.get("/{personagem_id}/subir-nivel/previa", response_model=PreviaSubirNivelOut)
+def previa_subir_nivel(personagem_id: str, usuario: Usuario = Depends(usuario_atual)):
+    """Mostra o que muda ao subir de nível (PV, características, espaços de magia) sem salvar nada."""
+    return previa_subir_nivel_out(gerenciar_personagem_uc.previa_subir_nivel(personagem_id, usuario.id))
 
 
 @router.post("/{personagem_id}/subir-nivel", response_model=SubirNivelOut)
@@ -92,6 +102,34 @@ def esquecer_magia(personagem_id: str, nome: str, usuario: Usuario = Depends(usu
 def conjurar_magia(personagem_id: str, dados: ConjurarMagiaIn, usuario: Usuario = Depends(usuario_atual)):
     """Gasta um espaço do círculo informado (ou do círculo da magia). Truques não gastam espaço."""
     return ficha_out(gerenciar_personagem_uc.conjurar_magia(personagem_id, usuario.id, dados.nome, dados.circulo))
+
+
+@router.post("/{personagem_id}/inventario", response_model=FichaOut, status_code=status.HTTP_201_CREATED)
+def adicionar_item(personagem_id: str, dados: ItemInventarioIn, usuario: Usuario = Depends(usuario_atual)):
+    """Adiciona um item à mochila. Só uma armadura e um escudo podem estar equipados ao mesmo tempo."""
+    return ficha_out(gerenciar_personagem_uc.adicionar_item(personagem_id, usuario.id, dados.model_dump()))
+
+
+@router.patch("/{personagem_id}/inventario/{item_id}", response_model=FichaOut)
+def atualizar_item(
+    personagem_id: str, item_id: str, dados: ItemInventarioAtualizarIn, usuario: Usuario = Depends(usuario_atual)
+):
+    """Atualiza um item (ex.: equipar/desequipar, mudar quantidade). A CA é recalculada na ficha devolvida."""
+    alteracoes = dados.model_dump(exclude_unset=True)
+    return ficha_out(gerenciar_personagem_uc.atualizar_item(personagem_id, usuario.id, item_id, alteracoes))
+
+
+@router.delete("/{personagem_id}/inventario/{item_id}", response_model=FichaOut)
+def remover_item(personagem_id: str, item_id: str, usuario: Usuario = Depends(usuario_atual)):
+    """Remove o item da mochila."""
+    return ficha_out(gerenciar_personagem_uc.remover_item(personagem_id, usuario.id, item_id))
+
+
+@router.post("/{personagem_id}/moedas", response_model=FichaOut)
+def alterar_moedas(personagem_id: str, dados: AlterarMoedasIn, usuario: Usuario = Depends(usuario_atual)):
+    """Ganho ou gasto de moedas (ex.: {"po": -15}). Responde 400 se faltar dinheiro."""
+    deltas = {tipo: valor for tipo, valor in dados.model_dump().items() if valor}
+    return ficha_out(gerenciar_personagem_uc.alterar_moedas(personagem_id, usuario.id, deltas))
 
 
 @router.delete("/{personagem_id}", status_code=status.HTTP_204_NO_CONTENT)

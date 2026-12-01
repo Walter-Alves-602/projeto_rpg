@@ -1,0 +1,2472 @@
+<!-- 1. Login e Cadastro -->
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1. Login e Cadastro — Grimório 5e</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-bg': '#0f172a',
+        'royal-purple': '#6d28d9',
+        'antique-gold': '#d4af37',
+        'surface': '#0f172a',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#1E263D',
+        'surface-container-high': '#283044',
+        'on-surface': '#EEF0FF',
+        'on-surface-variant': '#BEC6E0',
+        'outline': '#6F778E',
+        'outline-variant': '#283044',
+        'primary': '#6d28d9',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3F008D',
+        'on-primary-container': '#EBDDFF',
+        'secondary': '#d4af37',
+        'on-secondary': '#241A00',
+        'secondary-container': '#574500',
+        'on-secondary-container': '#FFE088',
+        'error': '#DD3739',
+        'on-error': '#060606',
+        'error-container': '#68000A',
+        'on-error-container': '#FFDAD7',
+        'success': '#00885D',
+        'on-success': '#060606',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#CA8100',
+        'on-warning': '#241A00',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Raleway:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between px-page-margin py-gutter-xl max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="flex flex-col items-center text-center gap-gutter-md pt-gutter-lg">
+      <div class="w-24 h-24 rounded-full border-2 border-secondary/50 overflow-hidden bg-surface-container-low flex items-center justify-center">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrC4XuFvz7NdQsLBcuzYEqlI6c3mYhOH9nfB7aigbQWIWFJhxnzOGDgULeeZFn0KEmBOxMApPGE5BPvl4892vllgljXFJXJbX5n1B2udmGaR1QzpsaL9p6DXOWaXyLWC6HTC5V1ptAnpSLZ_f2PjiIUyHDeTlFDB-GY9Tr6Kkaxc1q19-DsnpSuAFYzBxMXOIwBxge2OdeDXERWIRSjF0mOv0MJX07eH9pfEdRDH9LPHHQpG_bxVnV5n" alt="Brasão arcano do Grimório 5e" class="w-full h-full object-cover">
+      </div>
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-secondary">Grimório 5e</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Sua ficha digital para sessões presenciais de D&amp;D 5ª edição</p>
+      </div>
+    </header>
+
+    <main class="flex flex-col gap-gutter-lg my-gutter-xl">
+      <div role="tablist" aria-label="Modo de acesso" class="grid grid-cols-2 gap-gutter-xs bg-surface-container-low p-gutter-xs rounded-md border border-outline-variant">
+        <button id="tab-entrar" role="tab" aria-selected="true" onclick="switchAuth(&#39;login&#39;)" class="min-h-12 rounded-sm bg-primary text-on-primary font-label text-label-lg flex items-center justify-center transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Entrar</span>
+        </button>
+        <button id="tab-cadastrar" role="tab" aria-selected="false" onclick="switchAuth(&#39;register&#39;)" class="min-h-12 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-lg flex items-center justify-center transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Criar conta</span>
+        </button>
+      </div>
+
+      <section class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-lg">
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Usuário</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-gutter-lg text-on-surface-variant" aria-hidden="true">person</span>
+            <input type="text" value="marina.arcana" placeholder="seu.nome.rpg" class="w-full min-h-12 pl-12 pr-gutter-lg py-gutter-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface placeholder:text-outline focus:border-secondary focus:ring-1 focus:ring-secondary font-body text-body-lg">
+          </div>
+        </label>
+
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Senha</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-gutter-lg text-on-surface-variant" aria-hidden="true">lock</span>
+            <input type="password" value="••••••••••" placeholder="Sua senha" class="w-full min-h-12 pl-12 pr-gutter-lg py-gutter-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface placeholder:text-outline focus:border-secondary focus:ring-1 focus:ring-secondary font-body text-body-lg">
+          </div>
+        </label>
+
+        <div id="role-selector" class="hidden flex-col gap-gutter-sm">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Perfil na mesa</span>
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <button type="button" id="role-jogador" onclick="selectRole(&#39;jogador&#39;)" class="min-h-12 p-gutter-md rounded-md bg-primary-container border border-secondary text-on-primary-container flex items-center justify-center gap-gutter-sm transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shield</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Jogador</span>
+            </button>
+            <button type="button" id="role-mestre" onclick="selectRole(&#39;mestre&#39;)" class="min-h-12 p-gutter-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface-variant flex items-center justify-center gap-gutter-sm transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_stories</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Mestre</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-12 w-full px-gutter-xl py-gutter-md rounded-md bg-primary text-on-primary border border-secondary/40 hover:bg-primary-container active:scale-95 transition-transform duration-state-change flex items-center justify-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">login</span>
+          <span id="submit-label" data-design-text-token="label-lg" class="font-label text-label-lg">Entrar no Grimório</span>
+        </button>
+      </section>
+    </main>
+
+    <footer class="text-center pb-gutter-sm">
+      <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Edição 5e · Modo offline pronto para a mesa</p>
+    </footer>
+  </div>
+
+  <script>
+    function switchAuth(mode) {
+      const tabEntrar = document.getElementById('tab-entrar');
+      const tabCadastrar = document.getElementById('tab-cadastrar');
+      const roleSelector = document.getElementById('role-selector');
+      const submitLabel = document.getElementById('submit-label');
+      if (mode === 'register') {
+        tabCadastrar.className = 'min-h-12 rounded-sm bg-primary text-on-primary font-label text-label-lg flex items-center justify-center transition-colors duration-state-change';
+        tabEntrar.className = 'min-h-12 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-lg flex items-center justify-center transition-colors duration-state-change';
+        tabCadastrar.setAttribute('aria-selected', 'true');
+        tabEntrar.setAttribute('aria-selected', 'false');
+        roleSelector.classList.remove('hidden');
+        roleSelector.classList.add('flex');
+        submitLabel.textContent = 'Criar conta e começar';
+      } else {
+        tabEntrar.className = 'min-h-12 rounded-sm bg-primary text-on-primary font-label text-label-lg flex items-center justify-center transition-colors duration-state-change';
+        tabCadastrar.className = 'min-h-12 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-lg flex items-center justify-center transition-colors duration-state-change';
+        tabEntrar.setAttribute('aria-selected', 'true');
+        tabCadastrar.setAttribute('aria-selected', 'false');
+        roleSelector.classList.add('hidden');
+        roleSelector.classList.remove('flex');
+        submitLabel.textContent = 'Entrar no Grimório';
+      }
+    }
+    function selectRole(role) {
+      const j = document.getElementById('role-jogador');
+      const m = document.getElementById('role-mestre');
+      if (role === 'jogador') {
+        j.className = 'min-h-12 p-gutter-md rounded-md bg-primary-container border border-secondary text-on-primary-container flex items-center justify-center gap-gutter-sm';
+        m.className = 'min-h-12 p-gutter-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface-variant flex items-center justify-center gap-gutter-sm';
+      } else {
+        m.className = 'min-h-12 p-gutter-md rounded-md bg-primary-container border border-secondary text-on-primary-container flex items-center justify-center gap-gutter-sm';
+        j.className = 'min-h-12 p-gutter-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface-variant flex items-center justify-center gap-gutter-sm';
+      }
+    }
+  </script>
+
+
+</body></html>
+
+<!-- 2. Meus Personagens -->
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2. Meus Personagens — Grimório 5e</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-bg': '#0f172a',
+        'royal-purple': '#6d28d9',
+        'antique-gold': '#d4af37',
+        'surface': '#0f172a',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#1E263D',
+        'surface-container-high': '#283044',
+        'on-surface': '#EEF0FF',
+        'on-surface-variant': '#BEC6E0',
+        'outline': '#6F778E',
+        'outline-variant': '#283044',
+        'primary': '#6d28d9',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3F008D',
+        'on-primary-container': '#EBDDFF',
+        'secondary': '#d4af37',
+        'on-secondary': '#241A00',
+        'secondary-container': '#574500',
+        'on-secondary-container': '#FFE088',
+        'error': '#DD3739',
+        'on-error': '#060606',
+        'error-container': '#68000A',
+        'on-error-container': '#FFDAD7',
+        'success': '#00885D',
+        'on-success': '#060606',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#CA8100',
+        'on-warning': '#241A00',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Raleway:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between border-b border-outline-variant bg-surface-container-low">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-secondary text-headline-lg" aria-hidden="true">auto_stories</span>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary">Grimório 5e</span>
+      </div>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface-variant border border-outline-variant">Jogadora</span>
+    </header>
+
+    <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-lg flex-1">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Meus personagens</h1>
+        <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">3 heróis</span>
+      </div>
+
+      <section class="flex flex-col gap-gutter-md" aria-label="Lista de personagens">
+        <!-- Card 1 -->
+        <a href="../04-ficha-geral/FichaGeral.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-container border border-outline-variant hover:border-secondary/60 rounded-lg p-gutter-lg flex flex-col gap-gutter-md transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCtYxQMuDYMGoVKAAo9frnIK6oxfH2Axgkl0695rNPdNbA9VEmFokT9pRnt9qDOIA6e8b_hHeyxQzkj8mKLZryRIsuCVZ2bwIsCYRW6McRgUStFE1-UkA62cw1rrTnVWG6gzp2eTx5A6hAzFht_kcRGtnPqcH_BemQQuhBu53LnNo_r1CJklmVVca8UZU5LqgXmtKcmqpW4hWxWk94-DUsIxFhcEJxpJMN8EgtlDANv5IPBzyWk" alt="Retrato de Lyra Alvorada" class="w-14 h-14 rounded-md object-cover border border-secondary/50 shrink-0">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Lyra Alvorada</h2>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container tabular-nums">Nv. 6</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Meio-Elfa · Clériga da Luz</p>
+            </div>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Pontos de Vida</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">41 / 48 PV</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-surface-container-low overflow-hidden border border-outline-variant">
+              <div class="h-full bg-success rounded-full" style="width: 85%;"></div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Card 2 -->
+        <a href="../04-ficha-geral/FichaGeral.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-container border border-outline-variant hover:border-secondary/60 rounded-lg p-gutter-lg flex flex-col gap-gutter-md transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCzOlmfgTL4sCz1FmuQTj2iCG7c3dWBlwWH_zwuqycduWaoPYRsgX_LUSMj3P1Vx6UD1eYdnCImNn6ROdW6tBmBNrR5Un8IS7y6sKnv0zFk6lx-cW2_WXbf_UhteaQHGMV30hLVTdcu3Ao0AYAeTp3cUc7JLQUIKKi7RTCI4txrx9kMhTyeUzguk2nMBsCoNytKeD1TxKQRbqOhvSFO_-c0FHj4d0ixqj49Ab6GUV6ObKZZPSBeVoNb" alt="Retrato de Kaelen Sombrio" class="w-14 h-14 rounded-md object-cover border border-outline-variant shrink-0">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Kaelen Sombrio</h2>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container tabular-nums">Nv. 5</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Elfo Negro · Ladino Assassino</p>
+            </div>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Pontos de Vida</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">19 / 38 PV</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-surface-container-low overflow-hidden border border-outline-variant">
+              <div class="h-full bg-warning rounded-full" style="width: 50%;"></div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Card 3 -->
+        <a href="../04-ficha-geral/FichaGeral.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-container border border-outline-variant hover:border-secondary/60 rounded-lg p-gutter-lg flex flex-col gap-gutter-md transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCqVaOV5CfXugiPJ_ZUROwASwvzdDBOZOY2g1IbO8BKDJcgQ6mpg2hxYBBhD4vIZPpmYX7accxzR0imtm7GeYtSrR9WFY76-0OvKtd5_RLcYtPZmrnsvt5rryFKtwtWnfQLR9JcFizJUyOsR-0zCjz4QsEeuitBZWBlPy0b-tsf8iUQ_trWfaJ8cukLa_9W5NRmpCLtwpDWgXulAuq0TwZwE2zPLHLaByJLsQ_ANJ9fb1CmYTFWdx35" alt="Retrato de Thorin Escudo-de-Ferro" class="w-14 h-14 rounded-md object-cover border border-outline-variant shrink-0">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Thorin Escudo</h2>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container tabular-nums">Nv. 4</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Anão da Montanha · Paladino</p>
+            </div>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Pontos de Vida</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">11 / 44 PV</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-surface-container-low overflow-hidden border border-outline-variant">
+              <div class="h-full bg-error rounded-full" style="width: 25%;"></div>
+            </div>
+          </div>
+        </a>
+      </section>
+
+      <a href="../03-criar-personagem/CriarPersonagem.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="min-h-14 w-full px-gutter-xl py-gutter-md rounded-md bg-primary text-on-primary border border-secondary/40 hover:bg-primary-container active:scale-95 transition-transform duration-state-change flex items-center justify-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Novo personagem</span>
+      </a>
+    </main>
+
+    <nav aria-label="Navegação principal" class="fixed bottom-0 left-0 right-0 z-30 bg-surface-container-low border-t border-outline-variant max-w-md mx-auto">
+      <div class="grid grid-cols-3">
+        <a href="../02-meus-personagens/MeusPersonagens.html" class="min-h-16 py-gutter-sm flex flex-col items-center justify-center gap-gutter-xs text-secondary">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Personagens</span>
+        </a>
+        <a href="../09-rolador-dados/RoladorDados.html" class="min-h-16 py-gutter-sm flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">casino</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Dados</span>
+        </a>
+        <a href="../10-mesas/Mesas.html" class="min-h-16 py-gutter-sm flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">groups</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Mesas</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+
+</body></html>
+
+<!-- 3. Criar Personagem -->
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3. Criar Personagem — Grimório 5e</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-bg': '#0f172a',
+        'royal-purple': '#6d28d9',
+        'antique-gold': '#d4af37',
+        'surface': '#0f172a',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#1E263D',
+        'surface-container-high': '#283044',
+        'on-surface': '#EEF0FF',
+        'on-surface-variant': '#BEC6E0',
+        'outline': '#6F778E',
+        'outline-variant': '#283044',
+        'primary': '#6d28d9',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3F008D',
+        'on-primary-container': '#EBDDFF',
+        'secondary': '#d4af37',
+        'on-secondary': '#241A00',
+        'secondary-container': '#574500',
+        'on-secondary-container': '#FFE088',
+        'error': '#DD3739',
+        'on-error': '#060606',
+        'error-container': '#68000A',
+        'on-error-container': '#FFDAD7',
+        'success': '#00885D',
+        'on-success': '#060606',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#CA8100',
+        'on-warning': '#241A00',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Raleway:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="px-page-margin py-gutter-md flex items-center gap-gutter-md border-b border-outline-variant bg-surface-container-low sticky top-0 z-20">
+      <a href="../02-meus-personagens/MeusPersonagens.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Voltar" class="w-12 h-12 rounded-md bg-surface-container text-on-surface border border-outline-variant flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary">Criar personagem</h1>
+    </header>
+
+    <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-xl">
+      <!-- Identidade -->
+      <section class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-secondary">Identidade</h2>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Nome do personagem</span>
+          <input type="text" value="Aldric Corvo-Negro" class="min-h-12 px-gutter-lg py-gutter-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary font-body text-body-lg">
+        </label>
+
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Raça</span>
+            <select class="min-h-12 px-gutter-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface focus:border-secondary font-body text-body-md">
+              <option selected>Humano</option>
+              <option>Elfo</option>
+              <option>Anão</option>
+              <option>Meio-Elfo</option>
+              <option>Tiefling</option>
+              <option>Draconato</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Classe</span>
+            <select class="min-h-12 px-gutter-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface focus:border-secondary font-body text-body-md">
+              <option selected>Mago</option>
+              <option>Guerreiro</option>
+              <option>Clérigo</option>
+              <option>Ladino</option>
+              <option>Paladino</option>
+              <option>Bardo</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between bg-surface-container-low border border-outline-variant rounded-md p-gutter-md">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Nível inicial</span>
+          <div class="flex items-center gap-gutter-md">
+            <button type="button" onclick="adjustLevel(-1)" aria-label="Diminuir nível" class="w-12 h-12 rounded-md bg-surface-container border border-outline-variant text-on-surface flex items-center justify-center active:scale-95">
+              <span class="material-symbols-outlined" aria-hidden="true">remove</span>
+            </button>
+            <span id="char-level" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-secondary w-8 text-center tabular-nums">1</span>
+            <button type="button" onclick="adjustLevel(1)" aria-label="Aumentar nível" class="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center active:scale-95">
+              <span class="material-symbols-outlined" aria-hidden="true">add</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 Atributos -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-secondary">Atributos</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Toque em + / -</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md" id="attrs-grid">
+          <!-- Força -->
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col items-center gap-gutter-sm">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Força</span>
+            <div class="flex items-center justify-between w-full gap-gutter-xs">
+              <button type="button" onclick="adjAttr(&#39;for&#39;, -1)" aria-label="Diminuir Força" class="w-12 h-12 rounded-md bg-surface-container-low border border-outline-variant text-on-surface flex items-center justify-center active:scale-95">
+                <span class="material-symbols-outlined" aria-hidden="true">remove</span>
+              </button>
+              <span id="val-for" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">10</span>
+              <button type="button" onclick="adjAttr(&#39;for&#39;, 1)" aria-label="Aumentar Força" class="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center active:scale-95">
+                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+              </button>
+            </div>
+            <span id="mod-for" data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">+0</span>
+          </div>
+
+          <!-- Destreza -->
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col items-center gap-gutter-sm">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Destreza</span>
+            <div class="flex items-center justify-between w-full gap-gutter-xs">
+              <button type="button" onclick="adjAttr(&#39;des&#39;, -1)" aria-label="Diminuir Destreza" class="w-12 h-12 rounded-md bg-surface-container-low border border-outline-variant text-on-surface flex items-center justify-center active:scale-95">
+                <span class="material-symbols-outlined" aria-hidden="true">remove</span>
+              </button>
+              <span id="val-des" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">14</span>
+              <button type="button" onclick="adjAttr(&#39;des&#39;, 1)" aria-label="Aumentar Destreza" class="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center active:scale-95">
+                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+              </button>
+            </div>
+            <span id="mod-des" data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">+2</span>
+          </div>
+
+          <!-- Constituição -->
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col items-center gap-gutter-sm">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Constituição</span>
+            <div class="flex items-center justify-between w-full gap-gutter-xs">
+              <button type="button" onclick="adjAttr(&#39;con&#39;, -1)" aria-label="Diminuir Constituição" class="w-12 h-12 rounded-md bg-surface-container-low border border-outline-variant text-on-surface flex items-center justify-center active:scale-95">
+                <span class="material-symbols-outlined" aria-hidden="true">remove</span>
+              </button>
+              <span id="val-con" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">13</span>
+              <button type="button" onclick="adjAttr(&#39;con&#39;, 1)" aria-label="Aumentar Constituição" class="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center active:scale-95">
+                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+              </button>
+            </div>
+            <span id="mod-con" data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">+1</span>
+          </div>
+
+          <!-- Inteligência -->
+          <div class="bg-surface-container border border-secondary/50 rounded-lg p-gutter-md flex flex-col items-center gap-gutter-sm">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-secondary">Inteligência</span>
+            <div class="flex items-center justify-between w-full gap-gutter-xs">
+              <button type="button" onclick="adjAttr(&#39;int&#39;, -1)" aria-label="Diminuir Inteligência" class="w-12 h-12 rounded-md bg-surface-container-low border border-outline-variant text-on-surface flex items-center justify-center active:scale-95">
+                <span class="material-symbols-outlined" aria-hidden="true">remove</span>
+              </button>
+              <span id="val-int" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">16</span>
+              <button type="button" onclick="adjAttr(&#39;int&#39;, 1)" aria-label="Aumentar Inteligência" class="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center active:scale-95">
+                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+              </button>
+            </div>
+            <span id="mod-int" data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">+3</span>
+          </div>
+
+          <!-- Sabedoria -->
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col items-center gap-gutter-sm">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Sabedoria</span>
+            <div class="flex items-center justify-between w-full gap-gutter-xs">
+              <button type="button" onclick="adjAttr(&#39;sab&#39;, -1)" aria-label="Diminuir Sabedoria" class="w-12 h-12 rounded-md bg-surface-container-low border border-outline-variant text-on-surface flex items-center justify-center active:scale-95">
+                <span class="material-symbols-outlined" aria-hidden="true">remove</span>
+              </button>
+              <span id="val-sab" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">12</span>
+              <button type="button" onclick="adjAttr(&#39;sab&#39;, 1)" aria-label="Aumentar Sabedoria" class="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center active:scale-95">
+                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+              </button>
+            </div>
+            <span id="mod-sab" data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">+1</span>
+          </div>
+
+          <!-- Carisma -->
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col items-center gap-gutter-sm">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Carisma</span>
+            <div class="flex items-center justify-between w-full gap-gutter-xs">
+              <button type="button" onclick="adjAttr(&#39;car&#39;, -1)" aria-label="Diminuir Carisma" class="w-12 h-12 rounded-md bg-surface-container-low border border-outline-variant text-on-surface flex items-center justify-center active:scale-95">
+                <span class="material-symbols-outlined" aria-hidden="true">remove</span>
+              </button>
+              <span id="val-car" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">8</span>
+              <button type="button" onclick="adjAttr(&#39;car&#39;, 1)" aria-label="Aumentar Carisma" class="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center active:scale-95">
+                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+              </button>
+            </div>
+            <span id="mod-car" data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">-1</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Perícias da classe -->
+      <section class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-secondary">Perícias de Mago</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Escolha 2</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <label class="min-h-12 px-gutter-md py-gutter-sm rounded-md bg-primary-container/60 border border-secondary/50 flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-gutter-md">
+              <input type="checkbox" checked class="w-5 h-5 rounded-sm bg-surface-container-low border-outline text-primary focus:ring-secondary">
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Arcanismo</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">INT</span>
+          </label>
+
+          <label class="min-h-12 px-gutter-md py-gutter-sm rounded-md bg-primary-container/60 border border-secondary/50 flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-gutter-md">
+              <input type="checkbox" checked class="w-5 h-5 rounded-sm bg-surface-container-low border-outline text-primary focus:ring-secondary">
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Investigação</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">INT</span>
+          </label>
+
+          <label class="min-h-12 px-gutter-md py-gutter-sm rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-gutter-md">
+              <input type="checkbox" class="w-5 h-5 rounded-sm bg-surface-container-low border-outline text-primary focus:ring-secondary">
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">História</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">INT</span>
+          </label>
+
+          <label class="min-h-12 px-gutter-md py-gutter-sm rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-gutter-md">
+              <input type="checkbox" class="w-5 h-5 rounded-sm bg-surface-container-low border-outline text-primary focus:ring-secondary">
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Intuição</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">SAB</span>
+          </label>
+        </div>
+      </section>
+
+      <a href="../04-ficha-geral/FichaGeral.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-14 w-full px-gutter-xl py-gutter-md rounded-md bg-primary text-on-primary border border-secondary/40 hover:bg-primary-container active:scale-95 transition-transform duration-state-change flex items-center justify-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">check</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Salvar e abrir ficha</span>
+      </a>
+    </main>
+  </div>
+
+  <script>
+    function adjustLevel(delta) {
+      const el = document.getElementById('char-level');
+      let v = parseInt(el.textContent, 10) + delta;
+      if (v < 1) v = 1;
+      if (v > 20) v = 20;
+      el.textContent = v;
+    }
+    function adjAttr(key, delta) {
+      const valEl = document.getElementById('val-' + key);
+      const modEl = document.getElementById('mod-' + key);
+      let v = parseInt(valEl.textContent, 10) + delta;
+      if (v < 3) v = 3;
+      if (v > 20) v = 20;
+      valEl.textContent = v;
+      const m = Math.floor((v - 10) / 2);
+      modEl.textContent = (m >= 0 ? '+' : '') + m;
+    }
+  </script>
+
+
+</body></html>
+
+<!-- 4. Ficha – Geral -->
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4. Ficha – Geral — Grimório 5e</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-bg': '#0f172a',
+        'royal-purple': '#6d28d9',
+        'antique-gold': '#d4af37',
+        'surface': '#0f172a',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#1E263D',
+        'surface-container-high': '#283044',
+        'on-surface': '#EEF0FF',
+        'on-surface-variant': '#BEC6E0',
+        'outline': '#6F778E',
+        'outline-variant': '#283044',
+        'primary': '#6d28d9',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3F008D',
+        'on-primary-container': '#EBDDFF',
+        'secondary': '#d4af37',
+        'on-secondary': '#241A00',
+        'secondary-container': '#574500',
+        'on-secondary-container': '#FFE088',
+        'error': '#DD3739',
+        'on-error': '#060606',
+        'error-container': '#68000A',
+        'on-error-container': '#FFDAD7',
+        'success': '#00885D',
+        'on-success': '#060606',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#CA8100',
+        'on-warning': '#241A00',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Raleway:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Header -->
+    <header class="px-page-margin py-gutter-md bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-gutter-sm sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="../02-meus-personagens/MeusPersonagens.html" aria-label="Voltar para personagens" class="w-11 h-11 rounded-md bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        </a>
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCtYxQMuDYMGoVKAAo9frnIK6oxfH2Axgkl0695rNPdNbA9VEmFokT9pRnt9qDOIA6e8b_hHeyxQzkj8mKLZryRIsuCVZ2bwIsCYRW6McRgUStFE1-UkA62cw1rrTnVWG6gzp2eTx5A6hAzFht_kcRGtnPqcH_BemQQuhBu53LnNo_r1CJklmVVca8UZU5LqgXmtKcmqpW4hWxWk94-DUsIxFhcEJxpJMN8EgtlDANv5IPBzyWk" alt="Lyra Alvorada" class="w-10 h-10 rounded-full object-cover border border-secondary/60 shrink-0">
+        <div class="min-w-0">
+          <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Lyra Alvorada</h1>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Clériga · Nível 6</p>
+        </div>
+      </div>
+      <a href="../08-acoes-descanso/AcoesDescanso.html" class="min-h-11 px-gutter-md rounded-md bg-surface-container border border-secondary/40 text-secondary flex items-center gap-gutter-xs shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">trending_up</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Ações</span>
+      </a>
+    </header>
+
+    <!-- Sheet Tabs -->
+    <nav aria-label="Abas da ficha" class="px-page-margin pt-gutter-md bg-surface">
+      <div role="tablist" class="grid grid-cols-4 gap-gutter-xs bg-surface-container-low p-gutter-xs rounded-md border border-outline-variant">
+        <a href="../04-ficha-geral/FichaGeral.html" role="tab" aria-selected="true" class="min-h-11 rounded-sm bg-primary text-on-primary font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">Geral</span>
+        </a>
+        <a href="../05-ficha-pericias/FichaPericias.html" role="tab" aria-selected="false" class="min-h-11 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">Perícias</span>
+        </a>
+        <a href="../06-ficha-magias/FichaMagias.html" role="tab" aria-selected="false" class="min-h-11 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">Magias</span>
+        </a>
+        <a href="../07-ficha-inventario/FichaInventario.html" role="tab" aria-selected="false" class="min-h-11 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">Mochila</span>
+        </a>
+      </div>
+    </nav>
+
+    <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Pontos de Vida + Dano / Cura -->
+      <section class="bg-surface-container border border-secondary/40 rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Pontos de Vida</span>
+            <div class="flex items-baseline gap-gutter-xs">
+              <span id="hp-current" data-design-text-token="display-lg-mobile" class="font-mono text-display-lg-mobile text-on-surface tabular-nums">41</span>
+              <span data-design-text-token="title-md" class="font-mono text-title-md text-on-surface-variant tabular-nums">/ 48</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">PV Temporário</span>
+            <div id="hp-temp" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-secondary tabular-nums">+5</div>
+          </div>
+        </div>
+
+        <div class="w-full h-3 rounded-full bg-surface-container-low overflow-hidden border border-outline-variant">
+          <div id="hp-bar" class="h-full bg-success rounded-full transition-all duration-state-change" style="width: 85%;"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <button type="button" onclick="applyHp(-5)" class="min-h-12 px-gutter-lg py-gutter-sm rounded-md bg-error text-on-error active:scale-95 transition-transform duration-state-change flex items-center justify-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">swords</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dano (-5)</span>
+          </button>
+          <button type="button" onclick="applyHp(5)" class="min-h-12 px-gutter-lg py-gutter-sm rounded-md bg-success text-on-success active:scale-95 transition-transform duration-state-change flex items-center justify-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">healing</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Curar (+5)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Métricas de Combate -->
+      <section class="grid grid-cols-4 gap-gutter-sm" aria-label="Status de combate">
+        <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-secondary text-title-lg" aria-hidden="true">shield</span>
+          <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">18</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">CA</span>
+        </div>
+        <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-secondary text-title-lg" aria-hidden="true">bolt</span>
+          <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">+2</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Inic.</span>
+        </div>
+        <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-secondary text-title-lg" aria-hidden="true">directions_run</span>
+          <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">9m</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Desloc.</span>
+        </div>
+        <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-secondary text-title-lg" aria-hidden="true">star</span>
+          <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-secondary tabular-nums">+3</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Prof.</span>
+        </div>
+      </section>
+
+      <!-- 6 Atributos -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-secondary">Atributos</h2>
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col items-center gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">FOR</span>
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">+0</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant px-gutter-sm rounded-full bg-surface-container-low tabular-nums">10</span>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col items-center gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">DES</span>
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">+2</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant px-gutter-sm rounded-full bg-surface-container-low tabular-nums">14</span>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col items-center gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">CON</span>
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">+2</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant px-gutter-sm rounded-full bg-surface-container-low tabular-nums">14</span>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col items-center gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">INT</span>
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">+1</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant px-gutter-sm rounded-full bg-surface-container-low tabular-nums">12</span>
+          </div>
+          <div class="bg-surface-container border border-secondary/60 rounded-lg p-gutter-md flex flex-col items-center gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">SAB</span>
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-secondary tabular-nums">+4</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface px-gutter-sm rounded-full bg-primary-container tabular-nums">18</span>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col items-center gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">CAR</span>
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">+1</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant px-gutter-sm rounded-full bg-surface-container-low tabular-nums">13</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Atalho Rolador -->
+      <a href="../09-rolador-dados/RoladorDados.html" class="min-h-12 w-full px-gutter-lg py-gutter-md rounded-md bg-surface-container border border-outline-variant hover:border-secondary/50 text-on-surface flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-secondary" aria-hidden="true">casino</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Abrir rolador de dados</span>
+        </div>
+        <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">chevron_right</span>
+      </a>
+    </main>
+  </div>
+
+  <script>
+    let hp = 41;
+    const maxHp = 48;
+    function applyHp(delta) {
+      hp = Math.max(0, Math.min(maxHp, hp + delta));
+      document.getElementById('hp-current').textContent = hp;
+      document.getElementById('hp-bar').style.width = Math.round((hp / maxHp) * 100) + '%';
+    }
+  </script>
+
+
+</body></html>
+
+<!-- 5. Ficha – Perícias -->
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5. Ficha – Perícias e Resistências — Grimório 5e</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-bg': '#0f172a',
+        'royal-purple': '#6d28d9',
+        'antique-gold': '#d4af37',
+        'surface': '#0f172a',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#1E263D',
+        'surface-container-high': '#283044',
+        'on-surface': '#EEF0FF',
+        'on-surface-variant': '#BEC6E0',
+        'outline': '#6F778E',
+        'outline-variant': '#283044',
+        'primary': '#6d28d9',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3F008D',
+        'on-primary-container': '#EBDDFF',
+        'secondary': '#d4af37',
+        'on-secondary': '#241A00',
+        'secondary-container': '#574500',
+        'on-secondary-container': '#FFE088',
+        'error': '#DD3739',
+        'on-error': '#060606',
+        'error-container': '#68000A',
+        'on-error-container': '#FFDAD7',
+        'success': '#00885D',
+        'on-success': '#060606',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#CA8100',
+        'on-warning': '#241A00',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Raleway:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Header -->
+    <header class="px-page-margin py-gutter-md bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-gutter-sm sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="../02-meus-personagens/MeusPersonagens.html" aria-label="Voltar para personagens" class="w-11 h-11 rounded-md bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        </a>
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCtYxQMuDYMGoVKAAo9frnIK6oxfH2Axgkl0695rNPdNbA9VEmFokT9pRnt9qDOIA6e8b_hHeyxQzkj8mKLZryRIsuCVZ2bwIsCYRW6McRgUStFE1-UkA62cw1rrTnVWG6gzp2eTx5A6hAzFht_kcRGtnPqcH_BemQQuhBu53LnNo_r1CJklmVVca8UZU5LqgXmtKcmqpW4hWxWk94-DUsIxFhcEJxpJMN8EgtlDANv5IPBzyWk" alt="Lyra Alvorada" class="w-10 h-10 rounded-full object-cover border border-secondary/60 shrink-0">
+        <div class="min-w-0">
+          <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Lyra Alvorada</h1>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Clériga · Nível 6</p>
+        </div>
+      </div>
+      <a href="../08-acoes-descanso/AcoesDescanso.html" class="min-h-11 px-gutter-md rounded-md bg-surface-container border border-secondary/40 text-secondary flex items-center gap-gutter-xs shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">trending_up</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Ações</span>
+      </a>
+    </header>
+
+    <!-- Sheet Tabs -->
+    <nav aria-label="Abas da ficha" class="px-page-margin pt-gutter-md bg-surface">
+      <div role="tablist" class="grid grid-cols-4 gap-gutter-xs bg-surface-container-low p-gutter-xs rounded-md border border-outline-variant">
+        <a href="../04-ficha-geral/FichaGeral.html" role="tab" aria-selected="false" class="min-h-11 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">Geral</span>
+        </a>
+        <a href="../05-ficha-pericias/FichaPericias.html" role="tab" aria-selected="true" class="min-h-11 rounded-sm bg-primary text-on-primary font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">Perícias</span>
+        </a>
+        <a href="../06-ficha-magias/FichaMagias.html" role="tab" aria-selected="false" class="min-h-11 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">Magias</span>
+        </a>
+        <a href="../07-ficha-inventario/FichaInventario.html" role="tab" aria-selected="false" class="min-h-11 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">Mochila</span>
+        </a>
+      </div>
+    </nav>
+
+    <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-xl">
+      <!-- Testes de Resistência -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-secondary">Testes de resistência</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Prof. +3</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="min-h-12 px-gutter-md py-gutter-sm bg-surface-container border border-outline-variant rounded-md flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-3 h-3 rounded-full border border-outline"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Força</span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">+0</span>
+          </div>
+          <div class="min-h-12 px-gutter-md py-gutter-sm bg-surface-container border border-outline-variant rounded-md flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-3 h-3 rounded-full border border-outline"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Destreza</span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">+2</span>
+          </div>
+          <div class="min-h-12 px-gutter-md py-gutter-sm bg-surface-container border border-outline-variant rounded-md flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-3 h-3 rounded-full border border-outline"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Constituição</span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">+2</span>
+          </div>
+          <div class="min-h-12 px-gutter-md py-gutter-sm bg-surface-container border border-outline-variant rounded-md flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-3 h-3 rounded-full border border-outline"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Inteligência</span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">+1</span>
+          </div>
+          <div class="min-h-12 px-gutter-md py-gutter-sm bg-primary-container/50 border border-secondary/50 rounded-md flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-3 h-3 rounded-full bg-secondary"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Sabedoria</span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">+7</span>
+          </div>
+          <div class="min-h-12 px-gutter-md py-gutter-sm bg-primary-container/50 border border-secondary/50 rounded-md flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-3 h-3 rounded-full bg-secondary"></span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Carisma</span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">+4</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Perícias -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-secondary">Perícias</h2>
+        <div class="bg-surface-container border border-outline-variant rounded-lg divide-y divide-outline-variant">
+          <div class="min-h-12 px-gutter-lg py-gutter-sm flex items-center justify-between">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-3.5 h-3.5 rounded-full border border-outline"></span>
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Acrobacia <span class="text-on-surface-variant text-label-sm">(DES)</span></span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">+2</span>
+          </div>
+
+          <div class="min-h-12 px-gutter-lg py-gutter-sm flex items-center justify-between bg-primary-container/30">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-3.5 h-3.5 rounded-full bg-secondary"></span>
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">História <span class="text-secondary text-label-sm">(INT)</span></span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">+4</span>
+          </div>
+
+          <div class="min-h-12 px-gutter-lg py-gutter-sm flex items-center justify-between bg-primary-container/30">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-3.5 h-3.5 rounded-full bg-secondary"></span>
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Intuição <span class="text-secondary text-label-sm">(SAB)</span></span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">+7</span>
+          </div>
+
+          <div class="min-h-12 px-gutter-lg py-gutter-sm flex items-center justify-between bg-primary-container/30">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-3.5 h-3.5 rounded-full bg-secondary"></span>
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Medicina <span class="text-secondary text-label-sm">(SAB)</span></span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">+7</span>
+          </div>
+
+          <div class="min-h-12 px-gutter-lg py-gutter-sm flex items-center justify-between bg-primary-container/30">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-3.5 h-3.5 rounded-full bg-secondary"></span>
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Percepção <span class="text-secondary text-label-sm">(SAB)</span></span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">+7</span>
+          </div>
+
+          <div class="min-h-12 px-gutter-lg py-gutter-sm flex items-center justify-between">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-3.5 h-3.5 rounded-full border border-outline"></span>
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Persuasão <span class="text-on-surface-variant text-label-sm">(CAR)</span></span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">+1</span>
+          </div>
+
+          <div class="min-h-12 px-gutter-lg py-gutter-sm flex items-center justify-between bg-primary-container/30">
+            <div class="flex items-center gap-gutter-md">
+              <span class="w-3.5 h-3.5 rounded-full bg-secondary"></span>
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Religião <span class="text-secondary text-label-sm">(INT)</span></span>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">+4</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>
+
+<!-- 6. Ficha – Magias -->
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>6. Ficha – Magias — Grimório 5e</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-bg': '#0f172a',
+        'royal-purple': '#6d28d9',
+        'antique-gold': '#d4af37',
+        'surface': '#0f172a',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#1E263D',
+        'surface-container-high': '#283044',
+        'on-surface': '#EEF0FF',
+        'on-surface-variant': '#BEC6E0',
+        'outline': '#6F778E',
+        'outline-variant': '#283044',
+        'primary': '#6d28d9',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3F008D',
+        'on-primary-container': '#EBDDFF',
+        'secondary': '#d4af37',
+        'on-secondary': '#241A00',
+        'secondary-container': '#574500',
+        'on-secondary-container': '#FFE088',
+        'error': '#DD3739',
+        'on-error': '#060606',
+        'error-container': '#68000A',
+        'on-error-container': '#FFDAD7',
+        'success': '#00885D',
+        'on-success': '#060606',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#CA8100',
+        'on-warning': '#241A00',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Raleway:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Header -->
+    <header class="px-page-margin py-gutter-md bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-gutter-sm sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="../02-meus-personagens/MeusPersonagens.html" aria-label="Voltar para personagens" class="w-11 h-11 rounded-md bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        </a>
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCtYxQMuDYMGoVKAAo9frnIK6oxfH2Axgkl0695rNPdNbA9VEmFokT9pRnt9qDOIA6e8b_hHeyxQzkj8mKLZryRIsuCVZ2bwIsCYRW6McRgUStFE1-UkA62cw1rrTnVWG6gzp2eTx5A6hAzFht_kcRGtnPqcH_BemQQuhBu53LnNo_r1CJklmVVca8UZU5LqgXmtKcmqpW4hWxWk94-DUsIxFhcEJxpJMN8EgtlDANv5IPBzyWk" alt="Lyra Alvorada" class="w-10 h-10 rounded-full object-cover border border-secondary/60 shrink-0">
+        <div class="min-w-0">
+          <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Lyra Alvorada</h1>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Clériga · Nível 6</p>
+        </div>
+      </div>
+      <a href="../08-acoes-descanso/AcoesDescanso.html" class="min-h-11 px-gutter-md rounded-md bg-surface-container border border-secondary/40 text-secondary flex items-center gap-gutter-xs shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">trending_up</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Ações</span>
+      </a>
+    </header>
+
+    <!-- Sheet Tabs -->
+    <nav aria-label="Abas da ficha" class="px-page-margin pt-gutter-md bg-surface">
+      <div role="tablist" class="grid grid-cols-4 gap-gutter-xs bg-surface-container-low p-gutter-xs rounded-md border border-outline-variant">
+        <a href="../04-ficha-geral/FichaGeral.html" role="tab" aria-selected="false" class="min-h-11 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">Geral</span>
+        </a>
+        <a href="../05-ficha-pericias/FichaPericias.html" role="tab" aria-selected="false" class="min-h-11 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">Perícias</span>
+        </a>
+        <a href="../06-ficha-magias/FichaMagias.html" role="tab" aria-selected="true" class="min-h-11 rounded-sm bg-primary text-on-primary font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">Magias</span>
+        </a>
+        <a href="../07-ficha-inventario/FichaInventario.html" role="tab" aria-selected="false" class="min-h-11 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">Mochila</span>
+        </a>
+      </div>
+    </nav>
+
+    <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- CD e Bônus de Ataque Mágico -->
+      <section class="grid grid-cols-2 gap-gutter-md">
+        <div class="bg-surface-container border border-secondary/40 rounded-lg p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">CD de Resistência</span>
+          <span data-design-text-token="display-lg-mobile" class="font-mono text-display-lg-mobile text-secondary tabular-nums">15</span>
+        </div>
+        <div class="bg-surface-container border border-secondary/40 rounded-lg p-gutter-md flex flex-col items-center text-center gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Ataque Mágico</span>
+          <span data-design-text-token="display-lg-mobile" class="font-mono text-display-lg-mobile text-secondary tabular-nums">+7</span>
+        </div>
+      </section>
+
+      <!-- Espaços de Magia por Círculo -->
+      <section class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-secondary">Espaços de magia</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Toque para marcar</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">1º Círculo</span>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" onclick="toggleSlot(this)" aria-label="Espaço 1º círculo 1" class="w-8 h-8 rounded-full bg-primary border-2 border-secondary"></button>
+              <button type="button" onclick="toggleSlot(this)" aria-label="Espaço 1º círculo 2" class="w-8 h-8 rounded-full bg-primary border-2 border-secondary"></button>
+              <button type="button" onclick="toggleSlot(this)" aria-label="Espaço 1º círculo 3" class="w-8 h-8 rounded-full bg-primary border-2 border-secondary"></button>
+              <button type="button" onclick="toggleSlot(this)" aria-label="Espaço 1º círculo 4" class="w-8 h-8 rounded-full bg-surface-container-low border-2 border-outline"></button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">2º Círculo</span>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" onclick="toggleSlot(this)" aria-label="Espaço 2º círculo 1" class="w-8 h-8 rounded-full bg-primary border-2 border-secondary"></button>
+              <button type="button" onclick="toggleSlot(this)" aria-label="Espaço 2º círculo 2" class="w-8 h-8 rounded-full bg-primary border-2 border-secondary"></button>
+              <button type="button" onclick="toggleSlot(this)" aria-label="Espaço 2º círculo 3" class="w-8 h-8 rounded-full bg-surface-container-low border-2 border-outline"></button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">3º Círculo</span>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" onclick="toggleSlot(this)" aria-label="Espaço 3º círculo 1" class="w-8 h-8 rounded-full bg-primary border-2 border-secondary"></button>
+              <button type="button" onclick="toggleSlot(this)" aria-label="Espaço 3º círculo 2" class="w-8 h-8 rounded-full bg-primary border-2 border-secondary"></button>
+              <button type="button" onclick="toggleSlot(this)" aria-label="Espaço 3º círculo 3" class="w-8 h-8 rounded-full bg-surface-container-low border-2 border-outline"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lista de Magias Conhecidas -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-secondary">Magias preparadas</h2>
+          <button type="button" class="min-h-11 px-gutter-md rounded-md bg-surface-container border border-secondary/50 text-secondary flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Aprender magia</span>
+          </button>
+        </div>
+
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Bola de Fogo</h3>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">3º Círculo · Domínio da Luz · 1 ação</p>
+            </div>
+          </header>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Explosão ígnea de 8d6 de dano de fogo em esfera de 6m (DES CD 15).</p>
+          <footer class="flex justify-end">
+            <button type="button" onclick="castSpell(this)" class="min-h-12 w-full px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary border border-secondary/30 active:scale-95 transition-transform duration-state-change flex items-center justify-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_fix_high</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Conjurar</span>
+            </button>
+          </footer>
+        </article>
+
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Palavra Curativa</h3>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">1º Círculo · Evocação · Ação bônus</p>
+            </div>
+          </header>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-balance">Restaura 1d4 + 4 PV em um aliado a até 18m.</p>
+          <footer class="flex justify-end">
+            <button type="button" onclick="castSpell(this)" class="min-h-12 w-full px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary border border-secondary/30 active:scale-95 transition-transform duration-state-change flex items-center justify-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_fix_high</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Conjurar</span>
+            </button>
+          </footer>
+        </article>
+
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Guardiões Espirituais</h3>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">3º Círculo · Conjuração · Concentração</p>
+            </div>
+          </header>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Espíritos protegem 4,5m ao redor causando 3d8 de dano radiante.</p>
+          <footer class="flex justify-end">
+            <button type="button" onclick="castSpell(this)" class="min-h-12 w-full px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary border border-secondary/30 active:scale-95 transition-transform duration-state-change flex items-center justify-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_fix_high</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Conjurar</span>
+            </button>
+          </footer>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function toggleSlot(btn) {
+      const active = btn.classList.contains('bg-primary');
+      if (active) {
+        btn.classList.remove('bg-primary', 'border-secondary');
+        btn.classList.add('bg-surface-container-low', 'border-outline');
+      } else {
+        btn.classList.add('bg-primary', 'border-secondary');
+        btn.classList.remove('bg-surface-container-low', 'border-outline');
+      }
+    }
+    function castSpell(btn) {
+      const label = btn.querySelector('span[data-design-text-token]');
+      label.textContent = 'Conjurada!';
+      setTimeout(() => { label.textContent = 'Conjurar'; }, 1200);
+    }
+  </script>
+
+
+</body></html>
+
+<!-- 7. Ficha – Inventário -->
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7. Ficha – Inventário e Anotações — Grimório 5e</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-bg': '#0f172a',
+        'royal-purple': '#6d28d9',
+        'antique-gold': '#d4af37',
+        'surface': '#0f172a',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#1E263D',
+        'surface-container-high': '#283044',
+        'on-surface': '#EEF0FF',
+        'on-surface-variant': '#BEC6E0',
+        'outline': '#6F778E',
+        'outline-variant': '#283044',
+        'primary': '#6d28d9',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3F008D',
+        'on-primary-container': '#EBDDFF',
+        'secondary': '#d4af37',
+        'on-secondary': '#241A00',
+        'secondary-container': '#574500',
+        'on-secondary-container': '#FFE088',
+        'error': '#DD3739',
+        'on-error': '#060606',
+        'error-container': '#68000A',
+        'on-error-container': '#FFDAD7',
+        'success': '#00885D',
+        'on-success': '#060606',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#CA8100',
+        'on-warning': '#241A00',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Raleway:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Header -->
+    <header class="px-page-margin py-gutter-md bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-gutter-sm sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="../02-meus-personagens/MeusPersonagens.html" aria-label="Voltar para personagens" class="w-11 h-11 rounded-md bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        </a>
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCtYxQMuDYMGoVKAAo9frnIK6oxfH2Axgkl0695rNPdNbA9VEmFokT9pRnt9qDOIA6e8b_hHeyxQzkj8mKLZryRIsuCVZ2bwIsCYRW6McRgUStFE1-UkA62cw1rrTnVWG6gzp2eTx5A6hAzFht_kcRGtnPqcH_BemQQuhBu53LnNo_r1CJklmVVca8UZU5LqgXmtKcmqpW4hWxWk94-DUsIxFhcEJxpJMN8EgtlDANv5IPBzyWk" alt="Lyra Alvorada" class="w-10 h-10 rounded-full object-cover border border-secondary/60 shrink-0">
+        <div class="min-w-0">
+          <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Lyra Alvorada</h1>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Clériga · Nível 6</p>
+        </div>
+      </div>
+      <a href="../08-acoes-descanso/AcoesDescanso.html" class="min-h-11 px-gutter-md rounded-md bg-surface-container border border-secondary/40 text-secondary flex items-center gap-gutter-xs shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">trending_up</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Ações</span>
+      </a>
+    </header>
+
+    <!-- Sheet Tabs -->
+    <nav aria-label="Abas da ficha" class="px-page-margin pt-gutter-md bg-surface">
+      <div role="tablist" class="grid grid-cols-4 gap-gutter-xs bg-surface-container-low p-gutter-xs rounded-md border border-outline-variant">
+        <a href="../04-ficha-geral/FichaGeral.html" role="tab" aria-selected="false" class="min-h-11 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">Geral</span>
+        </a>
+        <a href="../05-ficha-pericias/FichaPericias.html" role="tab" aria-selected="false" class="min-h-11 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">Perícias</span>
+        </a>
+        <a href="../06-ficha-magias/FichaMagias.html" role="tab" aria-selected="false" class="min-h-11 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">Magias</span>
+        </a>
+        <a href="../07-ficha-inventario/FichaInventario.html" role="tab" aria-selected="true" class="min-h-11 rounded-sm bg-primary text-on-primary font-label text-label-sm flex items-center justify-center">
+          <span data-design-text-token="label-sm">Mochila</span>
+        </a>
+      </div>
+    </nav>
+
+    <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-xl">
+      <!-- Moedas -->
+      <section class="grid grid-cols-3 gap-gutter-sm">
+        <div class="bg-surface-container border border-secondary/40 rounded-lg p-gutter-md flex flex-col items-center">
+          <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-secondary tabular-nums">142</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">PO (Ouro)</span>
+        </div>
+        <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col items-center">
+          <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">35</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">PP (Prata)</span>
+        </div>
+        <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col items-center">
+          <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface tabular-nums">18</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">PC (Cobre)</span>
+        </div>
+      </section>
+
+      <!-- Lista de Itens -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-secondary">Inventário</h2>
+          <button type="button" class="min-h-11 px-gutter-md rounded-md bg-surface-container border border-outline-variant text-on-surface flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Adicionar item</span>
+          </button>
+        </div>
+
+        <div class="bg-surface-container border border-outline-variant rounded-lg divide-y divide-outline-variant">
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Maça da Alvorada +1</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Equipado · 1d6+1 concussão</p>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">1x</span>
+          </div>
+
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Escudo com Símbolo Solar</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Equipado · +2 CA · Foco divino</p>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">1x</span>
+          </div>
+
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Poção de Cura Maior</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Consumível · Restaura 4d4+4 PV</p>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">2x</span>
+          </div>
+
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Kit de Herbalismo</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Ferramenta · 1,5 kg</p>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">1x</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Anotações -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-secondary" aria-hidden="true">edit_note</span>
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-secondary">Anotações da sessão</h2>
+        </div>
+        <label class="flex flex-col">
+          <span class="sr-only">Anotações livres</span>
+          <textarea rows="5" class="w-full p-gutter-lg rounded-lg bg-surface-container-low border border-outline-variant text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary font-body text-body-md leading-relaxed">• O Barão de Valen guarda a chave da cripta na torre norte.
+• Devemos investigar o símbolo da Lua Quebrada com o ferreiro antes do pôr do sol.
+• Kaelen está com a carta selada do culto.</textarea>
+        </label>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>
+
+<!-- 8. Subir de Nível e Descanso -->
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8. Ações: Subir de Nível e Descanso — Grimório 5e</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-bg': '#0f172a',
+        'royal-purple': '#6d28d9',
+        'antique-gold': '#d4af37',
+        'surface': '#0f172a',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#1E263D',
+        'surface-container-high': '#283044',
+        'on-surface': '#EEF0FF',
+        'on-surface-variant': '#BEC6E0',
+        'outline': '#6F778E',
+        'outline-variant': '#283044',
+        'primary': '#6d28d9',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3F008D',
+        'on-primary-container': '#EBDDFF',
+        'secondary': '#d4af37',
+        'on-secondary': '#241A00',
+        'secondary-container': '#574500',
+        'on-secondary-container': '#FFE088',
+        'error': '#DD3739',
+        'on-error': '#060606',
+        'error-container': '#68000A',
+        'on-error-container': '#FFDAD7',
+        'success': '#00885D',
+        'on-success': '#060606',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#CA8100',
+        'on-warning': '#241A00',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Raleway:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="px-page-margin py-gutter-md bg-surface-container-low border-b border-outline-variant flex items-center gap-gutter-md sticky top-0 z-20">
+      <a href="../04-ficha-geral/FichaGeral.html" aria-label="Voltar para ficha" class="w-12 h-12 rounded-md bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </a>
+      <div>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary">Ações do personagem</h1>
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Lyra Alvorada · Clériga Nível 6</p>
+      </div>
+    </header>
+
+    <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-xl">
+      <!-- Descanso Curto e Longo -->
+      <section class="flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-secondary">Descanso</h2>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <button type="button" onclick="triggerRest(&#39;curto&#39;)" class="min-h-24 p-gutter-md rounded-lg bg-surface-container border border-outline-variant hover:border-secondary/50 active:scale-95 transition-transform duration-state-change flex flex-col items-center justify-center gap-gutter-sm text-center">
+            <span class="material-symbols-outlined text-headline-lg text-secondary" aria-hidden="true">wb_sunny</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Descanso curto</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Dados de Vida</span>
+          </button>
+          <button type="button" onclick="triggerRest(&#39;longo&#39;)" class="min-h-24 p-gutter-md rounded-lg bg-primary-container/60 border border-secondary/50 active:scale-95 transition-transform duration-state-change flex flex-col items-center justify-center gap-gutter-sm text-center">
+            <span class="material-symbols-outlined text-headline-lg text-secondary" aria-hidden="true">bedtime</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Descanso longo</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-container">PV e magias</span>
+          </button>
+        </div>
+        <div id="rest-feedback" class="hidden px-gutter-lg py-gutter-md rounded-md bg-success-container border border-success/40 text-on-success-container">
+          <span id="rest-text" data-design-text-token="body-md" class="font-body text-body-md"></span>
+        </div>
+      </section>
+
+      <!-- Subir de Nível -->
+      <section class="bg-surface-container border border-secondary/50 rounded-lg p-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between">
+          <div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Evolução</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Subir para o Nível 7</h2>
+          </div>
+          <span class="material-symbols-outlined text-headline-lg text-secondary" aria-hidden="true">trending_up</span>
+        </div>
+
+        <!-- Escolha de PV: Média ou Rolar Dado -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Ganho de Pontos de Vida (1d8 + 2 CON)</span>
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <button type="button" id="hp-avg-btn" onclick="chooseHpMode(&#39;avg&#39;)" class="min-h-14 p-gutter-md rounded-md bg-primary text-on-primary border border-secondary flex flex-col items-center justify-center">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Usar média</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-primary tabular-nums">+7 PV</span>
+            </button>
+            <button type="button" id="hp-roll-btn" onclick="chooseHpMode(&#39;roll&#39;)" class="min-h-14 p-gutter-md rounded-md bg-surface-container-low text-on-surface border border-outline-variant flex flex-col items-center justify-center">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Rolar 1d8</span>
+              <span id="roll-result" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">Aleatório</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Resumo PV ganho -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex items-center justify-between">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Novo PV máximo</span>
+          <span id="new-max-hp" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-success tabular-nums">55 PV (+7)</span>
+        </div>
+
+        <!-- Novas características -->
+        <div class="flex flex-col gap-gutter-sm">
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-secondary">Novas características no Nível 7</h3>
+          <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Magias de 4º Círculo</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Desbloqueia 1 espaço de magia de 4º círculo e magias do Domínio da Luz (Guardião da Fé, Muralha de Fogo).</p>
+          </div>
+        </div>
+
+        <a href="../04-ficha-geral/FichaGeral.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-14 w-full px-gutter-xl py-gutter-md rounded-md bg-primary text-on-primary border border-secondary/40 active:scale-95 transition-transform duration-state-change flex items-center justify-center gap-gutter-sm">
+          <span class="material-symbols-outlined" aria-hidden="true">check</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Confirmar Nível 7</span>
+        </a>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function triggerRest(tipo) {
+      const box = document.getElementById('rest-feedback');
+      const txt = document.getElementById('rest-text');
+      box.classList.remove('hidden');
+      txt.textContent = tipo === 'longo'
+        ? 'Descanso longo aplicado: PV restaurados para 48/48 e todos os espaços de magia recuperados.'
+        : 'Descanso curto iniciado: 1 Dado de Vida (1d8+2) disponível para recuperar PV.';
+    }
+    function chooseHpMode(mode) {
+      const avgBtn = document.getElementById('hp-avg-btn');
+      const rollBtn = document.getElementById('hp-roll-btn');
+      const newMax = document.getElementById('new-max-hp');
+      const rollRes = document.getElementById('roll-result');
+      if (mode === 'avg') {
+        avgBtn.className = 'min-h-14 p-gutter-md rounded-md bg-primary text-on-primary border border-secondary flex flex-col items-center justify-center';
+        rollBtn.className = 'min-h-14 p-gutter-md rounded-md bg-surface-container-low text-on-surface border border-outline-variant flex flex-col items-center justify-center';
+        newMax.textContent = '55 PV (+7)';
+      } else {
+        rollBtn.className = 'min-h-14 p-gutter-md rounded-md bg-primary text-on-primary border border-secondary flex flex-col items-center justify-center';
+        avgBtn.className = 'min-h-14 p-gutter-md rounded-md bg-surface-container-low text-on-surface border border-outline-variant flex flex-col items-center justify-center';
+        const d8 = Math.floor(Math.random() * 8) + 1;
+        const gained = d8 + 2;
+        rollRes.textContent = 'Dado ' + d8 + ' + 2 = +' + gained;
+        newMax.textContent = (48 + gained) + ' PV (+' + gained + ')';
+      }
+    }
+  </script>
+
+
+</body></html>
+
+<!-- 9. Rolador de Dados -->
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>9. Rolador de Dados — Grimório 5e</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-bg': '#0f172a',
+        'royal-purple': '#6d28d9',
+        'antique-gold': '#d4af37',
+        'surface': '#0f172a',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#1E263D',
+        'surface-container-high': '#283044',
+        'on-surface': '#EEF0FF',
+        'on-surface-variant': '#BEC6E0',
+        'outline': '#6F778E',
+        'outline-variant': '#283044',
+        'primary': '#6d28d9',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3F008D',
+        'on-primary-container': '#EBDDFF',
+        'secondary': '#d4af37',
+        'on-secondary': '#241A00',
+        'secondary-container': '#574500',
+        'on-secondary-container': '#FFE088',
+        'error': '#DD3739',
+        'on-error': '#060606',
+        'error-container': '#68000A',
+        'on-error-container': '#FFDAD7',
+        'success': '#00885D',
+        'on-success': '#060606',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#CA8100',
+        'on-warning': '#241A00',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Raleway:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between border-b border-outline-variant bg-surface-container-low">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-secondary text-headline-lg" aria-hidden="true">auto_stories</span>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary">Grimório 5e</span>
+      </div>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface-variant border border-outline-variant">Jogadora</span>
+    </header>
+
+    <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-lg flex-1">
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Rolador de dados</h1>
+
+      <!-- Resultado em Destaque -->
+      <section class="bg-surface-container border border-secondary/50 rounded-lg p-gutter-xl flex flex-col items-center text-center gap-gutter-sm">
+        <span id="roll-formula" data-design-text-token="label-lg" class="font-label text-label-lg text-secondary">2d6 + 3</span>
+        <div id="roll-total" data-design-text-token="display-lg-mobile" class="font-mono text-display-lg-mobile text-on-surface tabular-nums">12</div>
+        <div id="roll-breakdown" class="flex flex-wrap items-center justify-center gap-gutter-sm">
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md px-gutter-md py-gutter-xs rounded-md bg-primary-container text-on-primary-container border border-secondary/40 tabular-nums">5</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md px-gutter-md py-gutter-xs rounded-md bg-primary-container text-on-primary-container border border-secondary/40 tabular-nums">4</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md px-gutter-sm py-gutter-xs text-secondary tabular-nums">+ 3</span>
+        </div>
+      </section>
+
+      <!-- Campo de Notação -->
+      <section class="flex flex-col gap-gutter-sm">
+        <label for="dice-notation" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Notação livre</label>
+        <div class="flex gap-gutter-sm">
+          <input id="dice-notation" type="text" value="2d6+3" placeholder="Ex.: 2d6+3 ou 1d20+5" class="flex-1 min-h-12 px-gutter-lg rounded-md bg-surface-container-low border border-outline-variant text-on-surface font-mono text-mono-md focus:border-secondary focus:ring-1 focus:ring-secondary">
+          <button type="button" onclick="rollNotation()" class="min-h-12 px-gutter-xl rounded-md bg-primary text-on-primary border border-secondary/40 active:scale-95 transition-transform duration-state-change flex items-center justify-center gap-gutter-xs">
+            <span class="material-symbols-outlined" aria-hidden="true">casino</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Rolar</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Dados Rápidos (d4 a d100) -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-secondary">Rolagem rápida</h2>
+        <div class="grid grid-cols-3 gap-gutter-md">
+          <button type="button" onclick="rollSingle(4)" class="min-h-16 rounded-lg bg-surface-container border border-outline-variant hover:border-secondary active:scale-95 transition-transform duration-state-change flex flex-col items-center justify-center">
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface">d4</span>
+          </button>
+          <button type="button" onclick="rollSingle(6)" class="min-h-16 rounded-lg bg-surface-container border border-outline-variant hover:border-secondary active:scale-95 transition-transform duration-state-change flex flex-col items-center justify-center">
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface">d6</span>
+          </button>
+          <button type="button" onclick="rollSingle(8)" class="min-h-16 rounded-lg bg-surface-container border border-outline-variant hover:border-secondary active:scale-95 transition-transform duration-state-change flex flex-col items-center justify-center">
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface">d8</span>
+          </button>
+          <button type="button" onclick="rollSingle(10)" class="min-h-16 rounded-lg bg-surface-container border border-outline-variant hover:border-secondary active:scale-95 transition-transform duration-state-change flex flex-col items-center justify-center">
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface">d10</span>
+          </button>
+          <button type="button" onclick="rollSingle(12)" class="min-h-16 rounded-lg bg-surface-container border border-outline-variant hover:border-secondary active:scale-95 transition-transform duration-state-change flex flex-col items-center justify-center">
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface">d12</span>
+          </button>
+          <button type="button" onclick="rollSingle(20)" class="min-h-16 rounded-lg bg-primary-container border border-secondary active:scale-95 transition-transform duration-state-change flex flex-col items-center justify-center">
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-secondary">d20</span>
+          </button>
+          <button type="button" onclick="rollSingle(100)" class="col-span-3 min-h-14 rounded-lg bg-surface-container border border-outline-variant hover:border-secondary active:scale-95 transition-transform duration-state-change flex items-center justify-center gap-gutter-sm">
+            <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-on-surface">d100</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">(Percentual)</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <nav aria-label="Navegação principal" class="fixed bottom-0 left-0 right-0 z-30 bg-surface-container-low border-t border-outline-variant max-w-md mx-auto">
+      <div class="grid grid-cols-3">
+        <a href="../02-meus-personagens/MeusPersonagens.html" class="min-h-16 py-gutter-sm flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Personagens</span>
+        </a>
+        <a href="../09-rolador-dados/RoladorDados.html" class="min-h-16 py-gutter-sm flex flex-col items-center justify-center gap-gutter-xs text-secondary">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">casino</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Dados</span>
+        </a>
+        <a href="../10-mesas/Mesas.html" class="min-h-16 py-gutter-sm flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">groups</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Mesas</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    function renderRoll(formula, rolls, mod) {
+      document.getElementById('roll-formula').textContent = formula;
+      const sum = rolls.reduce((a, b) => a + b, 0) + mod;
+      document.getElementById('roll-total').textContent = sum;
+      const container = document.getElementById('roll-breakdown');
+      container.innerHTML = '';
+      rolls.forEach(r => {
+        const span = document.createElement('span');
+        span.className = 'font-mono text-mono-md px-gutter-md py-gutter-xs rounded-md bg-primary-container text-on-primary-container border border-secondary/40 tabular-nums';
+        span.textContent = r;
+        container.appendChild(span);
+      });
+      if (mod !== 0) {
+        const m = document.createElement('span');
+        m.className = 'font-mono text-mono-md px-gutter-sm py-gutter-xs text-secondary tabular-nums';
+        m.textContent = (mod > 0 ? '+ ' : '- ') + Math.abs(mod);
+        container.appendChild(m);
+      }
+    }
+    function rollSingle(sides) {
+      const val = Math.floor(Math.random() * sides) + 1;
+      renderRoll('1d' + sides, [val], 0);
+    }
+    function rollNotation() {
+      const raw = document.getElementById('dice-notation').value.trim().toLowerCase();
+      const match = raw.match(/^(\d*)d(\d+)([+-]\d+)?$/);
+      if (!match) return;
+      const count = Math.min(20, parseInt(match[1] || '1', 10));
+      const sides = parseInt(match[2], 10);
+      const mod = parseInt(match[3] || '0', 10);
+      const rolls = Array.from({ length: count }, () => Math.floor(Math.random() * sides) + 1);
+      renderRoll(raw, rolls, mod);
+    }
+  </script>
+
+
+</body></html>
+
+<!-- 10. Mesas -->
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10. Mesas — Grimório 5e</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-bg': '#0f172a',
+        'royal-purple': '#6d28d9',
+        'antique-gold': '#d4af37',
+        'surface': '#0f172a',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#1E263D',
+        'surface-container-high': '#283044',
+        'on-surface': '#EEF0FF',
+        'on-surface-variant': '#BEC6E0',
+        'outline': '#6F778E',
+        'outline-variant': '#283044',
+        'primary': '#6d28d9',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3F008D',
+        'on-primary-container': '#EBDDFF',
+        'secondary': '#d4af37',
+        'on-secondary': '#241A00',
+        'secondary-container': '#574500',
+        'on-secondary-container': '#FFE088',
+        'error': '#DD3739',
+        'on-error': '#060606',
+        'error-container': '#68000A',
+        'on-error-container': '#FFDAD7',
+        'success': '#00885D',
+        'on-success': '#060606',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#CA8100',
+        'on-warning': '#241A00',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Raleway:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between border-b border-outline-variant bg-surface-container-low">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-secondary text-headline-lg" aria-hidden="true">auto_stories</span>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary">Grimório 5e</span>
+      </div>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface-variant border border-outline-variant">Jogadora</span>
+    </header>
+
+    <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-xl flex-1">
+      <!-- Lista de Mesas -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Minhas mesas</h1>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">2 campanhas</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <button type="button" class="text-left bg-primary-container/50 border border-secondary/60 rounded-lg p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div>
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Crônicas de Valen</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-primary-container">Mestre: Rafael · Sextas, 20h</p>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-secondary text-on-secondary shrink-0">Ativa</span>
+          </button>
+
+          <button type="button" class="text-left bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div>
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">A Maldição de Strahd</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Mestra: Camila · Domingos, 15h</p>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Detalhe da Mesa Selecionada -->
+      <section class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-lg">
+        <header class="flex flex-col gap-gutter-xs border-b border-outline-variant pb-gutter-md">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Detalhe da mesa</span>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Crônicas de Valen</h2>
+        </header>
+
+        <!-- Mestre -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Mestre da campanha</span>
+          <div class="p-gutter-md rounded-md bg-surface-container-low border border-secondary/40 flex items-center justify-between">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">auto_stories</span>
+              </div>
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Rafael Oliveira</p>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">@rafael.dm</p>
+              </div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container">Mestre</span>
+          </div>
+        </div>
+
+        <!-- Jogadores e Personagens -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Jogadores e personagens (3)</span>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="p-gutter-md rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCtYxQMuDYMGoVKAAo9frnIK6oxfH2Axgkl0695rNPdNbA9VEmFokT9pRnt9qDOIA6e8b_hHeyxQzkj8mKLZryRIsuCVZ2bwIsCYRW6McRgUStFE1-UkA62cw1rrTnVWG6gzp2eTx5A6hAzFht_kcRGtnPqcH_BemQQuhBu53LnNo_r1CJklmVVca8UZU5LqgXmtKcmqpW4hWxWk94-DUsIxFhcEJxpJMN8EgtlDANv5IPBzyWk" alt="Lyra Alvorada" class="w-10 h-10 rounded-full object-cover border border-secondary/50 shrink-0">
+                <div class="min-w-0">
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Lyra Alvorada</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Marina · Clériga Nv. 6</p>
+                </div>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container tabular-nums shrink-0">41/48</span>
+            </div>
+
+            <div class="p-gutter-md rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCzOlmfgTL4sCz1FmuQTj2iCG7c3dWBlwWH_zwuqycduWaoPYRsgX_LUSMj3P1Vx6UD1eYdnCImNn6ROdW6tBmBNrR5Un8IS7y6sKnv0zFk6lx-cW2_WXbf_UhteaQHGMV30hLVTdcu3Ao0AYAeTp3cUc7JLQUIKKi7RTCI4txrx9kMhTyeUzguk2nMBsCoNytKeD1TxKQRbqOhvSFO_-c0FHj4d0ixqj49Ab6GUV6ObKZZPSBeVoNb" alt="Kaelen Sombrio" class="w-10 h-10 rounded-full object-cover border border-outline-variant shrink-0">
+                <div class="min-w-0">
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Kaelen Sombrio</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Lucas · Ladino Nv. 5</p>
+                </div>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md px-gutter-sm py-gutter-xs rounded-sm bg-secondary-container text-on-secondary-container tabular-nums shrink-0">19/38</span>
+            </div>
+
+            <div class="p-gutter-md rounded-md bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCqVaOV5CfXugiPJ_ZUROwASwvzdDBOZOY2g1IbO8BKDJcgQ6mpg2hxYBBhD4vIZPpmYX7accxzR0imtm7GeYtSrR9WFY76-0OvKtd5_RLcYtPZmrnsvt5rryFKtwtWnfQLR9JcFizJUyOsR-0zCjz4QsEeuitBZWBlPy0b-tsf8iUQ_trWfaJ8cukLa_9W5NRmpCLtwpDWgXulAuq0TwZwE2zPLHLaByJLsQ_ANJ9fb1CmYTFWdx35" alt="Thorin Escudo" class="w-10 h-10 rounded-full object-cover border border-outline-variant shrink-0">
+                <div class="min-w-0">
+                  <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Thorin Escudo</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Bruno · Paladino Nv. 4</p>
+                </div>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md px-gutter-sm py-gutter-xs rounded-sm bg-error-container text-on-error-container tabular-nums shrink-0">11/44</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav aria-label="Navegação principal" class="fixed bottom-0 left-0 right-0 z-30 bg-surface-container-low border-t border-outline-variant max-w-md mx-auto">
+      <div class="grid grid-cols-3">
+        <a href="../02-meus-personagens/MeusPersonagens.html" class="min-h-16 py-gutter-sm flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Personagens</span>
+        </a>
+        <a href="../09-rolador-dados/RoladorDados.html" class="min-h-16 py-gutter-sm flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">casino</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Dados</span>
+        </a>
+        <a href="../10-mesas/Mesas.html" class="min-h-16 py-gutter-sm flex flex-col items-center justify-center gap-gutter-xs text-secondary">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">groups</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Mesas</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+
+</body></html>

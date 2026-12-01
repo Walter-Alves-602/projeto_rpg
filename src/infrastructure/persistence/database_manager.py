@@ -15,6 +15,8 @@ _COLUNAS_ADICIONADAS_PERSONAGENS: Dict[str, str] = {
     "magias_conhecidas": "TEXT",
     "espacos_de_magia_usados": "TEXT",
     "anotacoes": "TEXT NOT NULL DEFAULT ''",
+    "moedas": "TEXT",
+    "ajuste_ca": "INTEGER NOT NULL DEFAULT 0",
 }
 
 
@@ -91,7 +93,9 @@ class DatabaseManager:
                     pontos_de_vida_temporarios INTEGER NOT NULL DEFAULT 0,
                     magias_conhecidas TEXT,
                     espacos_de_magia_usados TEXT,
-                    anotacoes TEXT NOT NULL DEFAULT ''
+                    anotacoes TEXT NOT NULL DEFAULT '',
+                    moedas TEXT,
+                    ajuste_ca INTEGER NOT NULL DEFAULT 0
                 )
             """)
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_personagens_jogador ON personagens(jogador)")

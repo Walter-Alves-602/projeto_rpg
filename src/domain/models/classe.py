@@ -30,6 +30,11 @@ class Classe(BaseModel):
     tipo_conjurador: TipoConjurador = TipoConjurador.NENHUM
     # Chave do atributo de conjuração (ex.: "inteligencia" para o Mago); None para não conjuradores
     atributo_conjuracao: Optional[str] = None
+    # Defesa sem Armadura: atributo somado à CA quando o personagem não usa armadura
+    # (Bárbaro: "constituicao"; Monge: "sabedoria"). None para as demais classes.
+    defesa_sem_armadura: Optional[str] = None
+    # O Bárbaro mantém a Defesa sem Armadura usando escudo; o Monge perde
+    defesa_sem_armadura_com_escudo: bool = True
 
     # ------------------------------------------------------------------ pontos de vida
 

@@ -4,7 +4,8 @@ Testes de contrato das portas de persistência.
 Descrevem o comportamento que a PORTA promete (ver docstrings em src/domain/ports),
 sem saber qual banco está por trás. Ver o fixture `repos` em conftest.py.
 """
-from src.domain.models import HabilidadeExtra, Mesa, PapelUsuario, Personagem, Usuario
+from src.domain.models import (CategoriaArmadura, HabilidadeExtra, ItemInventario, Mesa, Moedas, PapelUsuario,
+                               Personagem, TipoItem, Usuario)
 
 
 def _usuario(username="frodo", papel=PapelUsuario.JOGADOR) -> Usuario:
@@ -62,7 +63,13 @@ def test_personagem_ida_e_volta_preserva_todos_os_campos(repos):
     p = _personagem(
         u.id,
         habilidades_extras=[HabilidadeExtra(nome="Fúria", descricao="+2 de dano")],
-        inventario=["Machado", "Corda"],
+        inventario=[
+            ItemInventario(nome="Cota de Malha", tipo=TipoItem.ARMADURA, categoria_armadura=CategoriaArmadura.PESADA,
+                           ca_base=16, equipado=True, peso_kg=27.5),
+            ItemInventario(nome="Poção de Cura", tipo=TipoItem.CONSUMIVEL, quantidade=3),
+        ],
+        moedas=Moedas(po=142, pp=35, pc=18),
+        ajuste_ca=1,
         magias_conhecidas=["Mísseis Mágicos"],
         espacos_de_magia_usados={1: 2, 3: 1},
         pontos_de_vida_temporarios=4,

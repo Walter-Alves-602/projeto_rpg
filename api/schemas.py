@@ -3,7 +3,7 @@ from typing import Dict, List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from src.domain.models import PapelUsuario
+from src.domain.models import CategoriaArmadura, PapelUsuario, TipoItem
 
 # ---------------------------------------------------------------- autenticação / usuário
 
@@ -114,8 +114,66 @@ class PersonagemAtualizarIn(BaseModel):
     pontos_de_vida_temporarios: Optional[int] = Field(default=None, ge=0, description="Define o valor exato (ex.: 0)")
     pontos_de_experiencia: Optional[int] = Field(default=None, ge=0)
     anotacoes: Optional[str] = Field(default=None, max_length=10_000)
-    inventario: Optional[List[str]] = None
     pericias_escolhidas: Optional[List[str]] = None
+    moedas: Optional["MoedasSchema"] = Field(default=None, description="Valores exatos (correção manual)")
+    ajuste_ca: Optional[int] = Field(default=None, ge=-10, le=10, description="Bônus/penalidade manual na CA")
+
+
+class MoedasSchema(BaseModel):
+    """Moedas: pc (cobre), pp (prata), pe (electro), po (ouro), pl (platina)."""
+    pc: int = Field(default=0, ge=0)
+    pp: int = Field(default=0, ge=0)
+    pe: int = Field(default=0, ge=0)
+    po: int = Field(default=0, ge=0)
+    pl: int = Field(default=0, ge=0)
+
+
+class AlterarMoedasIn(BaseModel):
+    """Ganho (positivo) ou gasto (negativo) por tipo. Ex.: {"po": -15}. Falha se o saldo ficar negativo."""
+    model_config = ConfigDict(extra="forbid")
+
+    pc: int = 0
+    pp: int = 0
+    pe: int = 0
+    po: int = 0
+    pl: int = 0
+
+
+class ItemInventarioIn(BaseModel):
+    """
+    Novo item. Armaduras exigem `categoria_armadura` e `ca_base`; escudos usam `bonus_ca`
+    (normalmente 2). Só itens EQUIPADOS contam na CA.
+    """
+    nome: str = Field(min_length=1, max_length=100)
+    quantidade: int = Field(default=1, ge=1)
+    tipo: TipoItem = TipoItem.OUTRO
+    descricao: str = Field(default="", max_length=1000)
+    peso_kg: Optional[float] = Field(default=None, ge=0)
+    equipado: bool = False
+    categoria_armadura: Optional[CategoriaArmadura] = None
+    ca_base: Optional[int] = Field(default=None, ge=0, le=30)
+    bonus_ca: int = Field(default=0, ge=-5, le=10)
+
+
+class ItemInventarioAtualizarIn(BaseModel):
+    """Atualização parcial de um item: envie só o que mudou (ex.: {"equipado": true})."""
+    model_config = ConfigDict(extra="forbid")
+
+    nome: Optional[str] = Field(default=None, min_length=1, max_length=100)
+    quantidade: Optional[int] = Field(default=None, ge=1)
+    tipo: Optional[TipoItem] = None
+    descricao: Optional[str] = Field(default=None, max_length=1000)
+    peso_kg: Optional[float] = Field(default=None, ge=0)
+    equipado: Optional[bool] = None
+    categoria_armadura: Optional[CategoriaArmadura] = None
+    ca_base: Optional[int] = Field(default=None, ge=0, le=30)
+    bonus_ca: Optional[int] = Field(default=None, ge=-5, le=10)
+
+
+class ItemInventarioOut(ItemInventarioIn):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
 
 
 class AlterarPVIn(BaseModel):
@@ -230,7 +288,8 @@ class FichaOut(BaseModel):
     pontos_de_vida_temporarios: int
     deslocamento: float
     bonus_proficiencia: int
-    classe_armadura: int
+    classe_armadura: int = Field(description="Já considera armadura, escudo, Defesa sem Armadura e ajuste_ca")
+    ajuste_ca: int
     iniciativa: int
 
     pericias: List[PericiaOut]
@@ -242,7 +301,9 @@ class FichaOut(BaseModel):
     proficiencias_armaduras: List[str]
     ferramentas: List[str]
     linguas: List[str]
-    inventario: List[str]
+    inventario: List[ItemInventarioOut]
+    peso_total_kg: float
+    moedas: MoedasSchema
     anotacoes: str
 
     caracteristicas_de_classe: List[CaracteristicaDeClasseOut]
@@ -250,6 +311,22 @@ class FichaOut(BaseModel):
     conjuracao: Optional[ConjuracaoOut] = Field(description="null para classes que não conjuram")
 
     pode_editar: bool
+
+
+class PreviaSubirNivelOut(BaseModel):
+    """Resultado de subir de nível calculado sem salvar, para a tela de confirmação."""
+    nivel_atual: int
+    proximo_nivel: int
+    dado_de_vida: str
+    ganho_pv_media: int
+    ganho_pv_rolagem_min: int
+    ganho_pv_rolagem_max: int
+    pv_max_atual: int
+    pv_max_com_media: int
+    novas_caracteristicas: List[str]
+    novos_espacos_de_magia: Dict[int, int] = Field(description="Círculo -> espaços a mais")
+    xp_atual: int
+    xp_proximo_nivel: Optional[int]
 
 
 class SubirNivelOut(BaseModel):
@@ -269,17 +346,20 @@ class MesaCriarIn(BaseModel):
     descricao: str = Field(default="", max_length=300)
 
 
+class UsuarioMesaOut(BaseModel):
+    id: str
+    username: str
+
+
 class MesaResumoOut(BaseModel):
     """Mesa na listagem; `eh_mestre` é relativo ao usuário logado."""
     id: str
     nome: str
     descricao: str
     eh_mestre: bool
-
-
-class UsuarioMesaOut(BaseModel):
-    id: str
-    username: str
+    mestres: List[UsuarioMesaOut]
+    quantidade_jogadores: int
+    quantidade_personagens: int
 
 
 class MesaDetalheOut(BaseModel):
@@ -326,3 +406,6 @@ class RolagemOut(BaseModel):
 class ErroOut(BaseModel):
     """Formato padrão de erro da API."""
     detail: str
+
+
+PersonagemAtualizarIn.model_rebuild()
