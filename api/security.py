@@ -1,3 +1,4 @@
+"""Emissão e validação dos tokens JWT de acesso (detalhe do adaptador HTTP, fora do núcleo)."""
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -7,6 +8,7 @@ from api.config import ACCESS_TOKEN_EXPIRE_MINUTES, JWT_ALGORITHM, SECRET_KEY
 
 
 def criar_token_acesso(usuario_id: str) -> str:
+    """Token assinado com SECRET_KEY. `sub` = id do usuário; `exp` = expiração (claims padrão do JWT)."""
     agora = datetime.now(timezone.utc)
     payload = {
         "sub": usuario_id,

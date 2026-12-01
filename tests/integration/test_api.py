@@ -184,3 +184,61 @@ def test_mestre_de_outra_mesa_nao_gerencia(novo_cliente):
 def test_openapi_disponivel():
     esquema = TestClient(app).get("/openapi.json").json()
     assert "/api/v1/personagens/{personagem_id}" in esquema["paths"]
+
+
+# ------------------------------------------------------------------ sessão: magias, nível, descanso
+
+
+def test_catalogo_de_magias(anonimo):
+    magias = anonimo.get(f"{API}/catalogo/magias", params={"classe": "Mago"}).json()
+    assert {m["nome"] for m in magias} >= {"Mísseis Mágicos", "Bola de Fogo"}
+    truques = anonimo.get(f"{API}/catalogo/magias", params={"nivel": 0}).json()
+    assert all(m["nivel"] == 0 for m in truques)
+    assert anonimo.get(f"{API}/catalogo/magias/Bola de Fogo").json()["em_niveis_superiores"]
+    assert anonimo.get(f"{API}/catalogo/magias/Inexistente").status_code == 404
+    mago = anonimo.get(f"{API}/catalogo/classes/Mago").json()
+    assert mago["tipo_conjurador"] == "completo" and mago["atributo_conjuracao"] == "inteligencia"
+
+
+def test_magias_na_ficha(novo_cliente):
+    c = novo_cliente()
+    ficha = criar_personagem(c, nome="Elminster", raca_nome="Humano", classe_nome="Mago", inteligencia=15)
+    url = f"{API}/personagens/{ficha['id']}"
+    assert ficha["conjuracao"]["espacos"] == [{"circulo": 1, "total": 2, "usados": 0, "disponiveis": 2}]
+
+    ficha = c.post(f"{url}/magias", json={"nome": "Mísseis Mágicos"}).json()
+    assert [m["nome"] for m in ficha["conjuracao"]["magias_conhecidas"]] == ["Mísseis Mágicos"]
+    assert c.post(f"{url}/magias", json={"nome": "Bola de Fogo"}).status_code == 400
+
+    ficha = c.post(f"{url}/magias/conjurar", json={"nome": "Mísseis Mágicos"}).json()
+    assert ficha["conjuracao"]["espacos"][0]["usados"] == 1
+    assert c.post(f"{url}/magias/conjurar", json={"nome": "Mísseis Mágicos", "circulo": 2}).status_code == 400
+
+    ficha = c.post(f"{url}/descanso", json={"tipo": "longo"}).json()
+    assert ficha["conjuracao"]["espacos"][0]["usados"] == 0
+    ficha = c.delete(f"{url}/magias/Mísseis Mágicos").json()
+    assert ficha["conjuracao"]["magias_conhecidas"] == []
+
+    guerreiro = criar_personagem(c)
+    assert guerreiro["conjuracao"] is None
+
+
+def test_subir_nivel_pv_temporario_e_anotacoes(novo_cliente):
+    c = novo_cliente()
+    pid = criar_personagem(c)["id"]
+    url = f"{API}/personagens/{pid}"
+
+    r = c.post(f"{url}/subir-nivel").json()  # sem corpo: método "media"
+    assert r["pv_ganho"] == 9 and r["rolagem"] is None and r["ficha"]["nivel"] == 2
+    r = c.post(f"{url}/subir-nivel", json={"metodo": "rolagem"}).json()
+    assert 1 <= r["rolagem"] <= 10 and r["ficha"]["nivel"] == 3
+    assert c.post(f"{url}/subir-nivel", json={"metodo": "magico"}).status_code == 422
+
+    ficha = c.post(f"{url}/pv-temporario", json={"valor": 6}).json()
+    assert ficha["pontos_de_vida_temporarios"] == 6
+    ficha = c.post(f"{url}/pv", json={"delta": -4}).json()
+    assert ficha["pontos_de_vida_temporarios"] == 2
+
+    ficha = c.patch(url, json={"anotacoes": "O vilão é o prefeito."}).json()
+    assert ficha["anotacoes"] == "O vilão é o prefeito."
+    assert ficha["xp_proximo_nivel"] == 2_700

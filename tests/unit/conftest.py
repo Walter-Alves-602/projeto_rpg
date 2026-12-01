@@ -15,7 +15,7 @@ from src.application.use_cases import (AutenticacaoUseCase, CatalogoUseCase, Ger
 from src.domain.models import PapelUsuario
 from src.domain.ports import HashSenhaPort
 from src.infrastructure.adapters.data_files import (ClasseFileAdapter, HabilidadesRaciaisFileAdapter,
-                                                    PericiasFileAdapter, RacaFileAdapter)
+                                                    MagiasFileAdapter, PericiasFileAdapter, RacaFileAdapter)
 from src.infrastructure.adapters.memory import (InMemoryMesaRepository, InMemoryPersonagemRepository,
                                                 InMemoryUsuarioRepository)
 
@@ -37,6 +37,8 @@ class App:
     dados: RolarDadosUseCase
     mesas: GerenciarMesaUseCase
     personagens: GerenciarPersonagemUseCase
+    # Acesso direto ao repositório em memória, para preparar cenários difíceis de montar pela API pública
+    repo_personagens: InMemoryPersonagemRepository
 
 
 @pytest.fixture
@@ -46,14 +48,16 @@ def app() -> App:
     usuarios = InMemoryUsuarioRepository(mesas)
     personagens = InMemoryPersonagemRepository()
     racas, classes, pericias = RacaFileAdapter(), ClasseFileAdapter(), PericiasFileAdapter()
+    magias = MagiasFileAdapter()
     return App(
         auth=AutenticacaoUseCase(usuarios, HashFalso()),
-        catalogo=CatalogoUseCase(racas, classes, pericias),
+        catalogo=CatalogoUseCase(racas, classes, pericias, magias),
         dados=RolarDadosUseCase(),
         mesas=GerenciarMesaUseCase(mesas, usuarios, personagens),
         personagens=GerenciarPersonagemUseCase(
-            personagens, racas, classes, HabilidadesRaciaisFileAdapter(), pericias, mesas
+            personagens, racas, classes, HabilidadesRaciaisFileAdapter(), pericias, magias, mesas
         ),
+        repo_personagens=personagens,
     )
 
 

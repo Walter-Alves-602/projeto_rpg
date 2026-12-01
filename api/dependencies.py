@@ -15,7 +15,7 @@ from src.application.use_cases import (AutenticacaoUseCase, CatalogoUseCase, Ger
                                        GerenciarPersonagemUseCase, RolarDadosUseCase)
 from src.domain.models import Usuario
 from src.infrastructure.adapters.data_files import (ClasseFileAdapter, HabilidadesRaciaisFileAdapter,
-                                                    PericiasFileAdapter, RacaFileAdapter)
+                                                    MagiasFileAdapter, PericiasFileAdapter, RacaFileAdapter)
 from src.infrastructure.adapters.database import (SQLiteMesaRepository, SQLitePersonagemRepository,
                                                   SQLiteUsuarioRepository)
 from src.infrastructure.adapters.security import BcryptHashSenha
@@ -31,15 +31,16 @@ _personagens = SQLitePersonagemRepository(_db)
 _racas = RacaFileAdapter()
 _classes = ClasseFileAdapter()
 _pericias = PericiasFileAdapter()
+_magias = MagiasFileAdapter()
 _habilidades_raciais = HabilidadesRaciaisFileAdapter()
 
 # ---------------------------------------------------------------- casos de uso (portas de entrada)
 autenticacao_uc = AutenticacaoUseCase(_usuarios, BcryptHashSenha())
-catalogo_uc = CatalogoUseCase(_racas, _classes, _pericias)
+catalogo_uc = CatalogoUseCase(_racas, _classes, _pericias, _magias)
 rolar_dados_uc = RolarDadosUseCase()
 gerenciar_mesa_uc = GerenciarMesaUseCase(_mesas, _usuarios, _personagens)
 gerenciar_personagem_uc = GerenciarPersonagemUseCase(
-    _personagens, _racas, _classes, _habilidades_raciais, _pericias, _mesas
+    _personagens, _racas, _classes, _habilidades_raciais, _pericias, _magias, _mesas
 )
 
 # ---------------------------------------------------------------- autenticação HTTP

@@ -1,3 +1,4 @@
+"""Ponto de entrada: sobe o servidor da API com uvicorn (configurável por HOST, PORT e RELOAD)."""
 import os
 
 import uvicorn

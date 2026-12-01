@@ -52,7 +52,7 @@ _SPELLS_DATA: Dict[str, Dict[str, Any]] = {
             "regra": "Quando você conjura esta magia usando um espaço de magia de 2º nível ou superior, a cura aumenta em 1d8 para cada nível de magia acima do 1º.",
             "exemplo": "Nível 2: 2d8 + modificador; Nível 3: 3d8 + modificador."
         },
-        "classes": ["Bardo", "Clérigo", "Druida", "Paladino", "Guardião"]
+        "classes": ["Bardo", "Clérigo", "Druida", "Paladino", "Patrulheiro"]
     },
     "Mísseis Mágicos": {
         "nivel": 1,

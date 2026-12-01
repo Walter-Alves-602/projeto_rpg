@@ -1,3 +1,4 @@
+"""Entidade Raca: dado de referência com os bônus e traços raciais."""
 from typing import Dict, List
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -6,6 +7,7 @@ from src.domain.models.atributos import ATRIBUTO_MAX
 
 
 class Raca(BaseModel):
+    """Imutável (`frozen=True`): raças vêm do catálogo e não mudam durante o jogo."""
     model_config = ConfigDict(frozen=True)
 
     nome: str

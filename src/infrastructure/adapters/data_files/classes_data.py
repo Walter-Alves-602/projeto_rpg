@@ -38,6 +38,7 @@ _CLASSES_DATA: Dict[str, Dict[str, Any]] = {
     },
     "Bardo": {
         "dado_de_vida": "1d8",
+        "conjuracao": {"tipo": "completo", "atributo": "Carisma"},
         "proficiencias_armas": ["Armas simples", "Bestas de mão", "Espadas longas", "Espadas curtas", "Cimitarra"],
         "proficiencias_armaduras": ["Armadura leve"],
         "testes_de_resistencia": ["Destreza", "Carisma"],
@@ -74,6 +75,7 @@ _CLASSES_DATA: Dict[str, Dict[str, Any]] = {
     },
     "Bruxo": {
         "dado_de_vida": "1d8",
+        "conjuracao": {"tipo": "pacto", "atributo": "Carisma"},
         "proficiencias_armas": ["Armas simples"],
         "proficiencias_armaduras": ["Armadura leve"],
         "testes_de_resistencia": ["Sabedoria", "Carisma"],
@@ -107,6 +109,7 @@ _CLASSES_DATA: Dict[str, Dict[str, Any]] = {
     },
     "Clérigo": {
         "dado_de_vida": "1d8",
+        "conjuracao": {"tipo": "completo", "atributo": "Sabedoria"},
         "proficiencias_armas": ["Armas simples"],
         "proficiencias_armaduras": ["Armadura leve", "Armadura média", "Escudos"],
         "testes_de_resistencia": ["Sabedoria", "Carisma"],
@@ -140,6 +143,7 @@ _CLASSES_DATA: Dict[str, Dict[str, Any]] = {
     },
     "Druida": {
         "dado_de_vida": "1d8",
+        "conjuracao": {"tipo": "completo", "atributo": "Sabedoria"},
         "proficiencias_armas": ["Clavas", "Adagas", "Dardos", "Javelins", "Maças", "Bordões", "Foices", "Fundas", "Lanças"],
         "proficiencias_armaduras": ["Armadura leve", "Armadura média", "Escudos (não metálicos)"],
         "testes_de_resistencia": ["Inteligência", "Sabedoria"],
@@ -173,6 +177,7 @@ _CLASSES_DATA: Dict[str, Dict[str, Any]] = {
     },
     "Feiticeiro": {
         "dado_de_vida": "1d6",
+        "conjuracao": {"tipo": "completo", "atributo": "Carisma"},
         "proficiencias_armas": ["Adagas", "Dardos", "Fundas", "Bordões", "Bestas leves"],
         "proficiencias_armaduras": [],
         "testes_de_resistencia": ["Constituição", "Carisma"],
@@ -275,6 +280,7 @@ _CLASSES_DATA: Dict[str, Dict[str, Any]] = {
     },
     "Mago": {
         "dado_de_vida": "1d6",
+        "conjuracao": {"tipo": "completo", "atributo": "Inteligência"},
         "proficiencias_armas": ["Adagas", "Dardos", "Fundas", "Bordões", "Bestas leves"],
         "proficiencias_armaduras": [],
         "testes_de_resistencia": ["Inteligência", "Sabedoria"],
@@ -341,6 +347,7 @@ _CLASSES_DATA: Dict[str, Dict[str, Any]] = {
     },
     "Paladino": {
         "dado_de_vida": "1d10",
+        "conjuracao": {"tipo": "meio", "atributo": "Carisma"},
         "proficiencias_armas": ["Armas simples", "Armas marciais"],
         "proficiencias_armaduras": ["Todas as armaduras", "Escudos"],
         "testes_de_resistencia": ["Sabedoria", "Carisma"],
@@ -374,6 +381,7 @@ _CLASSES_DATA: Dict[str, Dict[str, Any]] = {
     },
     "Patrulheiro": {
         "dado_de_vida": "1d10",
+        "conjuracao": {"tipo": "meio", "atributo": "Sabedoria"},
         "proficiencias_armas": ["Armas simples", "Armas marciais"],
         "proficiencias_armaduras": ["Armadura leve", "Armadura média", "Escudos"],
         "testes_de_resistencia": ["Força", "Destreza"],

@@ -1,3 +1,4 @@
+"""Adaptador de saída: persistência de usuários no SQLite."""
 from typing import List, Optional
 
 from src.domain.models import PapelUsuario, Usuario
@@ -6,6 +7,8 @@ from src.infrastructure.persistence import DatabaseManager
 
 
 class SQLiteUsuarioRepository(UsuarioRepositoryPort):
+    """O `username` tem restrição UNIQUE no banco; a verificação amigável é feita antes, no caso de uso."""
+
     def __init__(self, db_manager: DatabaseManager):
         self.db_manager = db_manager
 

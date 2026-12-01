@@ -1,3 +1,4 @@
+"""Entidade Mesa: um grupo de jogo, com seus mestres, jogadores e personagens."""
 import uuid
 from typing import List
 
@@ -5,6 +6,11 @@ from pydantic import BaseModel, Field
 
 
 class Mesa(BaseModel):
+    """
+    Guarda apenas IDs (de usuários e personagens), não os objetos: cada um é carregado
+    pelo seu próprio repositório quando necessário.
+    """
+
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     nome: str
     descricao: str = ""

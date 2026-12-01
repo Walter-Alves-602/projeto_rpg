@@ -1,3 +1,12 @@
+"""
+Caso de uso das mesas de jogo: criação, participantes e personagens.
+
+Regras de permissão:
+- criar mesa: usuário com papel global de mestre;
+- ver a mesa: membros (mestres e jogadores);
+- adicionar/remover usuários: mestres DAQUELA mesa;
+- adicionar personagem: o dono, sendo membro; remover: o dono ou um mestre da mesa.
+"""
 from typing import List, Optional
 
 from src.application.dto import DetalhesMesa
@@ -7,6 +16,8 @@ from src.domain.ports import MesaRepositoryPort, PersonagemRepositoryPort, Usuar
 
 
 class GerenciarMesaUseCase:
+    """Operações que mudam a mesa devolvem `DetalhesMesa` atualizado; remoções não devolvem nada."""
+
     def __init__(
         self,
         mesa_repository: MesaRepositoryPort,
@@ -57,9 +68,11 @@ class GerenciarMesaUseCase:
         return self.obter_detalhes_mesa(mesa.id, mestre_id)
 
     def listar_mesas_do_usuario(self, usuario_id: str) -> List[Mesa]:
+        """Mesas em que o usuário participa (como mestre ou jogador)."""
         return self._mesas.listar_por_usuario_id(usuario_id)
 
     def obter_detalhes_mesa(self, mesa_id: str, usuario_id: str) -> DetalhesMesa:
+        """Carrega usuários e personagens da mesa. Só membros podem consultar."""
         mesa = self._buscar_mesa(mesa_id)
         self._exigir_membro(mesa, usuario_id)
 

@@ -1,3 +1,9 @@
+"""
+Aplicação FastAPI: adaptador de entrada HTTP do hexágono.
+
+Monta as rotas, configura CORS e traduz as exceções de domínio para códigos HTTP,
+de modo que os casos de uso nunca precisem conhecer HTTP.
+"""
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -42,4 +48,5 @@ def nao_encontrado(request: Request, exc: RecursoNaoEncontrado):
 
 @app.get("/health", tags=["infra"])
 def health():
+    """Verificação simples de que o servidor está no ar (útil para hospedagem e monitoramento)."""
     return {"status": "ok"}

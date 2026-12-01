@@ -1,3 +1,4 @@
+"""Adaptador de saída: raças a partir de `racas_data.py`."""
 from typing import List, Optional
 
 from src.domain.models import Raca

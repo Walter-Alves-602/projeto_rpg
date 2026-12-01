@@ -1,11 +1,15 @@
+"""Adaptador de saída: classes a partir de `classes_data.py`."""
 from typing import List, Optional
 
-from src.domain.models import Classe
+from src.domain.models import Classe, TipoConjurador
+from src.domain.models.atributos import chave_do_atributo
 from src.domain.ports import ClasseRepositoryPort
 from src.infrastructure.adapters.data_files.classes_data import _CLASSES_DATA
 
 
 def _para_classe(nome: str, dados: dict) -> Classe:
+    """Traduz o dicionário do arquivo de dados para a entidade. Classes sem "conjuracao" não conjuram."""
+    conjuracao = dados.get("conjuracao") or {}
     return Classe(
         nome=nome,
         dado_de_vida=dados.get("dado_de_vida", "1d8"),
@@ -15,6 +19,9 @@ def _para_classe(nome: str, dados: dict) -> Classe:
         proficiencias_armas=dados.get("proficiencias_armas", []),
         proficiencias_armaduras=dados.get("proficiencias_armaduras", []),
         ferramentas=dados.get("ferramentas", []),
+        habilidades_por_nivel=dados.get("habilidades_por_nivel", {}),
+        tipo_conjurador=TipoConjurador(conjuracao.get("tipo", TipoConjurador.NENHUM.value)),
+        atributo_conjuracao=chave_do_atributo(conjuracao["atributo"]) if conjuracao else None,
     )
 
 

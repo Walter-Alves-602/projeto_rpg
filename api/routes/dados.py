@@ -1,3 +1,4 @@
+"""Rota de rolagem de dados avulsa (pública)."""
 from dataclasses import asdict
 
 from fastapi import APIRouter

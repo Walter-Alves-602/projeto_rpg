@@ -1,7 +1,10 @@
+"""Modelos de armas. Preparados para o futuro inventário; ainda não usados pelos casos de uso."""
 from typing import List, Optional
 
 
 class Arma:
+    """Arma do Livro do Jogador. `dano` usa notação de dados (ex.: "1d8")."""
+
     def __init__(
         self, nome: str, custo: str, dano: str, tipo_dano: str, peso: float, propriedades: Optional[List[str]] = None, marcial: bool = False
     ):
@@ -18,6 +21,8 @@ class Arma:
 
 
 class ArmaCorpoACorpo(Arma):
+    """Arma de combate corpo a corpo (espadas, machados...)."""
+
     def __init__(
         self, nome: str, custo: str, dano: str, tipo_dano: str, peso: float, propriedades: Optional[List[str]] = None, marcial: bool = False
     ):
@@ -25,6 +30,8 @@ class ArmaCorpoACorpo(Arma):
 
 
 class ArmaDeAtaqueDistancia(Arma):
+    """Arma de ataque à distância; `alcance` no formato do livro (ex.: "24/96")."""
+
     def __init__(
         self,
         nome: str,

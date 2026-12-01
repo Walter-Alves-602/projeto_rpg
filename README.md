@@ -50,19 +50,41 @@ ou token inválido), `403` (sem permissão), `404` (não encontrado) e `422` (fo
 | POST | `/auth/login` | Login, devolve o token |
 | GET | `/usuarios/me` | Usuário autenticado |
 | GET | `/catalogo/racas` · `/catalogo/classes` · `/catalogo/classes/{nome}` · `/catalogo/pericias` | Dados das regras (público) |
+| GET | `/catalogo/magias?classe=&nivel=` · `/catalogo/magias/{nome}` | Catálogo de magias (público) |
 | GET | `/personagens` | Meus personagens (resumo) |
 | POST | `/personagens` | Cria o personagem com atributos **base** e devolve a ficha |
 | GET | `/personagens/{id}` | Ficha completa com os valores derivados |
-| PATCH | `/personagens/{id}` | Atualiza `nome`, `pontos_de_vida_atual`, `pontos_de_experiencia`, `inventario` ou `pericias_escolhidas` |
+| PATCH | `/personagens/{id}` | Atualiza `nome`, `pontos_de_vida_atual`, `pontos_de_vida_temporarios`, `pontos_de_experiencia`, `inventario`, `pericias_escolhidas` ou `anotacoes` |
 | POST | `/personagens/{id}/pv` | `{"delta": -7}` causa dano, `{"delta": 5}` cura (limitado entre 0 e o máximo) |
 | DELETE | `/personagens/{id}` | Exclui (só o dono) |
 | POST | `/personagens/{id}/habilidades` | Adiciona uma habilidade extra |
 | DELETE | `/personagens/{id}/habilidades/{nome}` | Remove uma habilidade extra |
+| POST | `/personagens/{id}/pv-temporario` | `{"valor": 8}` concede PV temporário (não acumula: fica o maior) |
+| POST | `/personagens/{id}/subir-nivel` | `{"metodo": "media"}` ou `"rolagem"`; devolve PV ganho e novas características |
+| POST | `/personagens/{id}/descanso` | `{"tipo": "curto"}` ou `"longo"` |
+| POST | `/personagens/{id}/magias` | Aprende uma magia do catálogo |
+| DELETE | `/personagens/{id}/magias/{nome}` | Esquece uma magia |
+| POST | `/personagens/{id}/magias/conjurar` | `{"nome": "Bola de Fogo", "circulo": 4}` gasta um espaço (truques não gastam) |
 | GET / POST | `/mesas` | Minhas mesas / cria uma mesa (só quem tem papel de mestre) |
 | GET | `/mesas/{id}` | Detalhes da mesa (só membros) |
 | POST / DELETE | `/mesas/{id}/usuarios[/{usuario_id}]` | Adiciona/remove usuários (só mestres da mesa) |
 | POST / DELETE | `/mesas/{id}/personagens[/{personagem_id}]` | Adiciona o próprio personagem / remove (dono ou mestre) |
 | POST | `/dados/rolar` | `{"notacao": "1d20+5"}` devolve cada dado e o total |
+
+### Regras de D&D 5e aplicadas na ficha
+
+| Recurso | Regra |
+|---|---|
+| Criação | Bônus raciais somados aos atributos base; PV = máximo do dado de vida + mod. CON no 1º nível |
+| Subir de nível | PV ganho = metade do dado + 1 (ou rolagem) + mod. CON, mínimo 1. Subida manual (permite progressão por marco); a ficha informa o XP do próximo nível |
+| PV temporário | Absorve o dano primeiro; não acumula; cura não restaura; termina no descanso longo |
+| Magias | Só magias da lista da classe e de um círculo que o personagem já conjura. Espaços pela tabela do livro: conjurador completo, meio-conjurador (Paladino/Patrulheiro, a partir do 2º nível, sem truques) e Magia de Pacto (Bruxo) |
+| CD / ataque de magia | CD = 8 + proficiência + mod. do atributo de conjuração; ataque = proficiência + mod. |
+| Descanso | Curto: Bruxo recupera os espaços. Longo: PV cheio, todos os espaços, PV temporário zerado |
+
+Simplificações conscientes: não há limite de magias conhecidas/preparadas por classe, dados de vida para cura
+em descanso curto, armaduras nem subclasses conjuradoras (Cavaleiro Arcano, Trapaceiro Arcano). O catálogo
+de magias em `spells_data.py` traz apenas exemplos e pode ser ampliado.
 
 ### Regras de acesso
 

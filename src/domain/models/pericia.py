@@ -1,3 +1,4 @@
+"""Objeto de valor Pericia."""
 from pydantic import BaseModel, ConfigDict
 
 

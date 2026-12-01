@@ -1,104 +1,94 @@
+"""
+Adaptador de saída: persistência de personagens no SQLite.
+
+Listas e dicionários do modelo (inventário, magias, habilidades extras...) são gravados
+como texto JSON, o que evita tabelas auxiliares para dados que só são lidos junto com a ficha.
+"""
 import json
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from src.domain.models import Personagem
 from src.domain.ports import PersonagemRepositoryPort
 from src.infrastructure.persistence import DatabaseManager
+
+# Campos gravados diretamente (tipos simples) e campos serializados em JSON
+_CAMPOS_SIMPLES = [
+    "id", "nome", "jogador", "raca_nome", "classe_nome", "nivel", "pontos_de_experiencia",
+    "forca", "destreza", "constituicao", "inteligencia", "sabedoria", "carisma",
+    "pontos_de_vida_max", "pontos_de_vida_atual", "pontos_de_vida_temporarios", "deslocamento", "anotacoes",
+]
+_CAMPOS_JSON = [
+    "habilidades_raciais", "habilidades_extras", "proficiencias_armas", "proficiencias_armaduras",
+    "testes_de_resistencia", "pericias_escolhidas", "inventario", "linguas", "ferramentas",
+    "magias_conhecidas", "espacos_de_magia_usados",
+]
+_COLUNAS = _CAMPOS_SIMPLES + _CAMPOS_JSON
 
 
 class SQLitePersonagemRepository(PersonagemRepositoryPort):
     def __init__(self, db_manager: DatabaseManager):
         self._db_manager = db_manager
 
-    def _row_to_personagem(self, row) -> Personagem:
-        """Converte uma linha do banco de dados em um objeto Personagem."""
-        return Personagem(
-            id=row["id"],
-            nome=row["nome"],
-            jogador=row["jogador"],
-            raca_nome=row["raca_nome"],
-            classe_nome=row["classe_nome"],
-            nivel=row["nivel"],
-            pontos_de_experiencia=row["pontos_de_experiencia"],
-            forca=row["forca"],
-            destreza=row["destreza"],
-            constituicao=row["constituicao"],
-            inteligencia=row["inteligencia"],
-            sabedoria=row["sabedoria"],
-            carisma=row["carisma"],
-            pontos_de_vida_max=row["pontos_de_vida_max"],
-            pontos_de_vida_atual=row["pontos_de_vida_atual"],
-            deslocamento=row["deslocamento"],
-            habilidades_raciais=json.loads(row["habilidades_raciais"] or '[]'),
-            habilidades_extras=json.loads(row["habilidades_extras"] or '[]'),
-            proficiencias_armas=json.loads(row["proficiencias_armas"] or '[]'),
-            proficiencias_armaduras=json.loads(row["proficiencias_armaduras"] or '[]'),
-            testes_de_resistencia=json.loads(row["testes_de_resistencia"] or '[]'),
-            pericias_escolhidas=json.loads(row["pericias_escolhidas"] or '[]'),
-            inventario=json.loads(row["inventario"] or '[]'),
-            linguas=json.loads(row["linguas"] or '[]'),
-            ferramentas=json.loads(row["ferramentas"] or '[]'),
+    # ------------------------------------------------------------------ conversão linha <-> entidade
+
+    @staticmethod
+    def _row_to_personagem(row) -> Personagem:
+        """Converte uma linha do banco em entidade. O Pydantic converte os dicts de volta em objetos."""
+        dados: Dict[str, Any] = {campo: row[campo] for campo in _CAMPOS_SIMPLES}
+        for campo in _CAMPOS_JSON:
+            dados[campo] = json.loads(row[campo]) if row[campo] else None
+        # Colunas JSON vazias (NULL) assumem o valor padrão do modelo
+        return Personagem(**{k: v for k, v in dados.items() if v is not None})
+
+    @staticmethod
+    def _personagem_to_params(personagem: Personagem) -> tuple:
+        dados = personagem.model_dump(mode="json")  # mode="json" converte objetos aninhados em dicts
+        return tuple(
+            json.dumps(dados[campo], ensure_ascii=False) if campo in _CAMPOS_JSON else dados[campo]
+            for campo in _COLUNAS
         )
+
+    # ------------------------------------------------------------------ porta
 
     def salvar(self, personagem: Personagem) -> None:
-        query = """
-            INSERT OR REPLACE INTO personagens (
-                id, nome, jogador, raca_nome, classe_nome, nivel, pontos_de_experiencia,
-                forca, destreza, constituicao, inteligencia, sabedoria, carisma,
-                pontos_de_vida_max, pontos_de_vida_atual, deslocamento, habilidades_raciais,
-                habilidades_extras, proficiencias_armas, proficiencias_armaduras,
-                testes_de_resistencia, pericias_escolhidas, inventario, linguas, ferramentas
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """
-        params = (
-            personagem.id, personagem.nome, personagem.jogador, personagem.raca_nome, 
-            personagem.classe_nome, personagem.nivel, personagem.pontos_de_experiencia,
-            personagem.forca, personagem.destreza, personagem.constituicao, 
-            personagem.inteligencia, personagem.sabedoria, personagem.carisma,
-            personagem.pontos_de_vida_max, personagem.pontos_de_vida_atual, personagem.deslocamento,
-            json.dumps(personagem.habilidades_raciais), json.dumps([h.model_dump() for h in personagem.habilidades_extras]),
-            json.dumps(personagem.proficiencias_armas), json.dumps(personagem.proficiencias_armaduras),
-            json.dumps(personagem.testes_de_resistencia), json.dumps(personagem.pericias_escolhidas),
-            json.dumps(personagem.inventario), json.dumps(personagem.linguas), json.dumps(personagem.ferramentas)
-        )
-        self._db_manager.execute_query(query, params)
+        """Insere ou substitui (upsert) o personagem inteiro."""
+        placeholders = ", ".join("?" for _ in _COLUNAS)
+        query = f"INSERT OR REPLACE INTO personagens ({', '.join(_COLUNAS)}) VALUES ({placeholders})"
+        self._db_manager.execute_query(query, self._personagem_to_params(personagem))
 
     def buscar_por_id(self, personagem_id: str) -> Optional[Personagem]:
-        query = "SELECT * FROM personagens WHERE id = ?"
-        row = self._db_manager.fetch_one(query, (personagem_id,))
+        row = self._db_manager.fetch_one("SELECT * FROM personagens WHERE id = ?", (personagem_id,))
         return self._row_to_personagem(row) if row else None
 
     def buscar_por_nome(self, nome: str) -> Optional[Personagem]:
-        query = "SELECT * FROM personagens WHERE nome = ?"
-        row = self._db_manager.fetch_one(query, (nome,))
+        row = self._db_manager.fetch_one("SELECT * FROM personagens WHERE nome = ?", (nome,))
         return self._row_to_personagem(row) if row else None
 
     def listar_todos(self) -> List[Personagem]:
-        query = "SELECT * FROM personagens"
-        rows = self._db_manager.fetch_all(query)
-        return [self._row_to_personagem(row) for row in rows]
-
-    def deletar(self, personagem_id: str) -> None:
-        with self._db_manager.transaction() as cursor:
-            cursor.execute("DELETE FROM mesas_personagens WHERE personagem_id = ?", (personagem_id,))
-            cursor.execute("DELETE FROM personagens WHERE id = ?", (personagem_id,))
+        return [self._row_to_personagem(row) for row in self._db_manager.fetch_all("SELECT * FROM personagens")]
 
     def listar_por_ids(self, personagem_ids: List[str]) -> List[Personagem]:
         if not personagem_ids:
             return []
         placeholders = ",".join("?" for _ in personagem_ids)
-        query = f"SELECT * FROM personagens WHERE id IN ({placeholders})"
-        rows = self._db_manager.fetch_all(query, personagem_ids)
+        rows = self._db_manager.fetch_all(f"SELECT * FROM personagens WHERE id IN ({placeholders})", personagem_ids)
         return [self._row_to_personagem(row) for row in rows]
 
     def listar_por_jogador(self, jogador_id: str) -> List[Personagem]:
-        query = "SELECT * FROM personagens WHERE jogador = ?"
-        rows = self._db_manager.fetch_all(query, (jogador_id,))
+        rows = self._db_manager.fetch_all("SELECT * FROM personagens WHERE jogador = ?", (jogador_id,))
         return [self._row_to_personagem(row) for row in rows]
 
     def listar_por_mesa(self, mesa_id: str) -> List[Personagem]:
-        query = """SELECT p.* FROM personagens p
-                   JOIN mesas_personagens mp ON p.id = mp.personagem_id
-                   WHERE mp.mesa_id = ?"""
-        rows = self._db_manager.fetch_all(query, (mesa_id,))
+        rows = self._db_manager.fetch_all(
+            """SELECT p.* FROM personagens p
+               JOIN mesas_personagens mp ON p.id = mp.personagem_id
+               WHERE mp.mesa_id = ?""",
+            (mesa_id,),
+        )
         return [self._row_to_personagem(row) for row in rows]
+
+    def deletar(self, personagem_id: str) -> None:
+        """Remove o personagem e suas associações com mesas, numa única transação."""
+        with self._db_manager.transaction() as cursor:
+            cursor.execute("DELETE FROM mesas_personagens WHERE personagem_id = ?", (personagem_id,))
+            cursor.execute("DELETE FROM personagens WHERE id = ?", (personagem_id,))

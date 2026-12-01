@@ -1,3 +1,4 @@
+"""Adaptador de saída: implementação da HashSenhaPort com bcrypt."""
 import bcrypt
 
 from src.domain.ports import HashSenhaPort

@@ -1,3 +1,4 @@
+"""Adaptador de saída: armas a partir de `armas_data.py` (ainda não usado pelos casos de uso)."""
 from typing import List, Optional
 
 from src.domain.models import Arma, ArmaCorpoACorpo, ArmaDeAtaqueDistancia

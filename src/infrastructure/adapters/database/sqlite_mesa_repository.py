@@ -1,3 +1,9 @@
+"""
+Adaptador de saída: persistência de mesas no SQLite.
+
+Uma mesa ocupa três tabelas: `mesas` (dados básicos), `mesas_usuarios` (quem participa
+e com qual papel) e `mesas_personagens` (quais personagens estão nela).
+"""
 from typing import List, Optional
 
 from src.domain.models import Mesa
@@ -6,6 +12,8 @@ from src.infrastructure.persistence import DatabaseManager
 
 
 class SQLiteMesaRepository(MesaRepositoryPort):
+    """Os métodos de associação usam INSERT OR IGNORE / DELETE, tornando-os idempotentes."""
+
     def __init__(self, db_manager: DatabaseManager):
         self.db_manager = db_manager
 

@@ -13,6 +13,11 @@ from src.domain.ports import MesaRepositoryPort, PersonagemRepositoryPort, Usuar
 
 
 class InMemoryUsuarioRepository(UsuarioRepositoryPort):
+    """
+    Recebe o repositório de mesas porque `buscar_por_mesa` precisa saber quem participa
+    da mesa (no SQLite isso é um JOIN entre tabelas).
+    """
+
     def __init__(self, mesas: Optional["InMemoryMesaRepository"] = None):
         self._dados: Dict[str, Usuario] = {}
         self._mesas = mesas
@@ -38,6 +43,8 @@ class InMemoryUsuarioRepository(UsuarioRepositoryPort):
 
 
 class InMemoryPersonagemRepository(PersonagemRepositoryPort):
+    """Dicionário id -> Personagem."""
+
     def __init__(self):
         self._dados: Dict[str, Personagem] = {}
 
@@ -68,6 +75,8 @@ class InMemoryPersonagemRepository(PersonagemRepositoryPort):
 
 
 class InMemoryMesaRepository(MesaRepositoryPort):
+    """Dicionário id -> Mesa."""
+
     def __init__(self):
         self._dados: Dict[str, Mesa] = {}
 
@@ -81,28 +90,36 @@ class InMemoryMesaRepository(MesaRepositoryPort):
     def listar_por_usuario_id(self, usuario_id: str) -> List[Mesa]:
         return [m.model_copy(deep=True) for m in self._dados.values() if m.eh_membro(usuario_id)]
 
-    def _alterar(self, mesa_id: str, funcao) -> None:
-        mesa = self._dados.get(mesa_id)
-        if mesa:
-            funcao(mesa)
+    # As operações de associação alteram a mesa guardada internamente (não uma cópia).
+    # Todas são idempotentes, como na porta: repetir a operação não muda nada nem gera erro.
 
     def adicionar_jogador(self, mesa_id: str, usuario_id: str) -> None:
-        self._alterar(mesa_id, lambda m: m.eh_membro(usuario_id) or m.jogadores.append(usuario_id))
+        mesa = self._dados.get(mesa_id)
+        if mesa and not mesa.eh_membro(usuario_id):
+            mesa.jogadores.append(usuario_id)
 
     def adicionar_mestre(self, mesa_id: str, usuario_id: str) -> None:
-        self._alterar(mesa_id, lambda m: m.eh_membro(usuario_id) or m.mestres.append(usuario_id))
+        mesa = self._dados.get(mesa_id)
+        if mesa and not mesa.eh_membro(usuario_id):
+            mesa.mestres.append(usuario_id)
 
     def remover_jogador(self, mesa_id: str, usuario_id: str) -> None:
-        self._alterar(mesa_id, lambda m: usuario_id in m.jogadores and m.jogadores.remove(usuario_id))
+        mesa = self._dados.get(mesa_id)
+        if mesa and usuario_id in mesa.jogadores:
+            mesa.jogadores.remove(usuario_id)
 
     def remover_usuario(self, mesa_id: str, usuario_id: str) -> None:
-        def remover(m: Mesa):
-            m.mestres = [u for u in m.mestres if u != usuario_id]
-            m.jogadores = [u for u in m.jogadores if u != usuario_id]
-        self._alterar(mesa_id, remover)
+        mesa = self._dados.get(mesa_id)
+        if mesa:
+            mesa.mestres = [u for u in mesa.mestres if u != usuario_id]
+            mesa.jogadores = [u for u in mesa.jogadores if u != usuario_id]
 
     def adicionar_personagem(self, mesa_id: str, personagem_id: str) -> None:
-        self._alterar(mesa_id, lambda m: m.contem_personagem(personagem_id) or m.personagens.append(personagem_id))
+        mesa = self._dados.get(mesa_id)
+        if mesa and not mesa.contem_personagem(personagem_id):
+            mesa.personagens.append(personagem_id)
 
     def remover_personagem(self, mesa_id: str, personagem_id: str) -> None:
-        self._alterar(mesa_id, lambda m: personagem_id in m.personagens and m.personagens.remove(personagem_id))
+        mesa = self._dados.get(mesa_id)
+        if mesa and personagem_id in mesa.personagens:
+            mesa.personagens.remove(personagem_id)

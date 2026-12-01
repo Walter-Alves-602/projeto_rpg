@@ -1,10 +1,26 @@
+"""
+Infraestrutura de banco: conexão SQLite, transações e criação/migração das tabelas.
+
+Usado apenas pelos adaptadores em `adapters/database`. Abre uma conexão nova por operação:
+simples e seguro para o SQLite com o servidor atendendo requisições em threads diferentes.
+"""
 import os
 import sqlite3
 from contextlib import contextmanager
-from typing import Iterator, Optional
+from typing import Dict, Iterator, Optional
+
+# Colunas incluídas depois da primeira versão da tabela `personagens` (nome -> definição SQL)
+_COLUNAS_ADICIONADAS_PERSONAGENS: Dict[str, str] = {
+    "pontos_de_vida_temporarios": "INTEGER NOT NULL DEFAULT 0",
+    "magias_conhecidas": "TEXT",
+    "espacos_de_magia_usados": "TEXT",
+    "anotacoes": "TEXT NOT NULL DEFAULT ''",
+}
 
 
 class DatabaseManager:
+    """Ponto único de acesso ao arquivo SQLite. Os repositórios recebem uma instância por injeção."""
+
     def __init__(self, db_name: str = "rpg_characters.db", db_path: Optional[str] = None):
         """
         :param db_name: nome do arquivo do banco, criado ao lado deste módulo.
@@ -71,10 +87,15 @@ class DatabaseManager:
                     pericias_escolhidas TEXT,
                     inventario TEXT,
                     linguas TEXT,
-                    ferramentas TEXT
+                    ferramentas TEXT,
+                    pontos_de_vida_temporarios INTEGER NOT NULL DEFAULT 0,
+                    magias_conhecidas TEXT,
+                    espacos_de_magia_usados TEXT,
+                    anotacoes TEXT NOT NULL DEFAULT ''
                 )
             """)
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_personagens_jogador ON personagens(jogador)")
+            self._adicionar_colunas_faltantes(cursor, "personagens", _COLUNAS_ADICIONADAS_PERSONAGENS)
 
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS mesas (
@@ -105,11 +126,24 @@ class DatabaseManager:
                 )
             """)
 
+    @staticmethod
+    def _adicionar_colunas_faltantes(cursor: sqlite3.Cursor, tabela: str, colunas: Dict[str, str]) -> None:
+        """
+        Migração simples: `CREATE TABLE IF NOT EXISTS` não altera tabelas que já existem,
+        então bancos criados por versões antigas recebem aqui as colunas novas.
+        Para um projeto maior, o ideal seria uma ferramenta de migração (ex.: Alembic).
+        """
+        existentes = {linha["name"] for linha in cursor.execute(f"PRAGMA table_info({tabela})")}
+        for coluna, definicao in colunas.items():
+            if coluna not in existentes:
+                cursor.execute(f"ALTER TABLE {tabela} ADD COLUMN {coluna} {definicao}")
+
     def close(self, conn: sqlite3.Connection) -> None:
         """Fecha a conexão com o banco de dados."""
         conn.close()
 
     def fetch_one(self, query, params=None):
+        """Executa um SELECT e devolve a primeira linha (`sqlite3.Row`, acessível por nome de coluna) ou None."""
         conn = self.connect()
         try:
             return conn.execute(query, params or ()).fetchone()
@@ -117,6 +151,7 @@ class DatabaseManager:
             conn.close()
 
     def fetch_all(self, query, params=None):
+        """Executa um SELECT e devolve todas as linhas."""
         conn = self.connect()
         try:
             return conn.execute(query, params or ()).fetchall()
@@ -124,5 +159,6 @@ class DatabaseManager:
             conn.close()
 
     def execute_query(self, query, params=None) -> None:
+        """Executa um único comando de escrita (INSERT/UPDATE/DELETE) com commit."""
         with self.transaction() as cursor:
             cursor.execute(query, params or ())

@@ -1,3 +1,4 @@
+"""Configurações da API lidas de variáveis de ambiente (ver tabela no README)."""
 import logging
 import os
 import secrets

@@ -1,3 +1,4 @@
+"""Serviço de domínio para rolagem de dados com a notação de RPG (ex.: "2d6+3")."""
 import re
 from dataclasses import dataclass
 from random import randint
@@ -6,6 +7,7 @@ from typing import List, Tuple, Union
 
 @dataclass(frozen=True)
 class ResultadoRolagem:
+    """Resultado detalhado: o app mostra cada dado, não só o total."""
     notacao: str
     rolagens: List[int]
     modificador: int
@@ -17,6 +19,10 @@ _NOTACAO_REGEX = re.compile(r"^(\d*)d(\d+)([+-]\d+)?$", re.IGNORECASE)
 
 
 class DiceRoller:
+    """
+    Métodos estáticos e sem estado. Usa `random.randint`, suficiente para um jogo
+    (não é um gerador criptográfico, nem precisa ser).
+    """
     @staticmethod
     def parse_notation(dice_notation: str) -> Tuple[int, int, int]:
         """

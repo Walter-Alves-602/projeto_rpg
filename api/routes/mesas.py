@@ -1,3 +1,4 @@
+"""Rotas das mesas de jogo. Todas exigem login; as regras de permissão ficam no caso de uso."""
 from typing import List
 
 from fastapi import APIRouter, Depends, Response, status
@@ -17,6 +18,7 @@ router = APIRouter(
 
 @router.get("", response_model=List[MesaResumoOut])
 def listar_minhas_mesas(usuario: Usuario = Depends(usuario_atual)):
+    """Mesas em que o usuário é mestre ou jogador."""
     return [
         MesaResumoOut(id=m.id, nome=m.nome, descricao=m.descricao, eh_mestre=m.eh_mestre(usuario.id))
         for m in gerenciar_mesa_uc.listar_mesas_do_usuario(usuario.id)
@@ -31,11 +33,13 @@ def criar_mesa(dados: MesaCriarIn, usuario: Usuario = Depends(usuario_atual)):
 
 @router.get("/{mesa_id}", response_model=MesaDetalheOut)
 def obter_mesa(mesa_id: str, usuario: Usuario = Depends(usuario_atual)):
+    """Detalhes da mesa. Só para membros."""
     return mesa_detalhe_out(gerenciar_mesa_uc.obter_detalhes_mesa(mesa_id, usuario.id))
 
 
 @router.post("/{mesa_id}/usuarios", response_model=MesaDetalheOut, status_code=status.HTTP_201_CREATED)
 def adicionar_usuario(mesa_id: str, dados: AdicionarUsuarioMesaIn, usuario: Usuario = Depends(usuario_atual)):
+    """Adiciona um usuário pelo username. Só mestres da mesa."""
     return mesa_detalhe_out(gerenciar_mesa_uc.adicionar_usuario(mesa_id, dados.username, usuario.id, dados.papel))
 
 
@@ -48,10 +52,12 @@ def remover_usuario(mesa_id: str, usuario_id: str, usuario: Usuario = Depends(us
 
 @router.post("/{mesa_id}/personagens", response_model=MesaDetalheOut, status_code=status.HTTP_201_CREATED)
 def adicionar_personagem(mesa_id: str, dados: AdicionarPersonagemMesaIn, usuario: Usuario = Depends(usuario_atual)):
+    """O dono adiciona o próprio personagem a uma mesa da qual participa."""
     return mesa_detalhe_out(gerenciar_mesa_uc.adicionar_personagem(mesa_id, dados.personagem_id, usuario.id))
 
 
 @router.delete("/{mesa_id}/personagens/{personagem_id}", status_code=status.HTTP_204_NO_CONTENT)
 def remover_personagem(mesa_id: str, personagem_id: str, usuario: Usuario = Depends(usuario_atual)):
+    """Remove o personagem da mesa (não o exclui). Permitido ao dono ou a um mestre da mesa."""
     gerenciar_mesa_uc.remover_personagem(mesa_id, personagem_id, usuario.id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
