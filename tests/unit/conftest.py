@@ -46,7 +46,7 @@ def app() -> App:
     """Monta os casos de uso com adaptadores em memória (uma 'raiz de composição' de teste)."""
     mesas = InMemoryMesaRepository()
     usuarios = InMemoryUsuarioRepository(mesas)
-    personagens = InMemoryPersonagemRepository()
+    personagens = InMemoryPersonagemRepository(mesas)
     racas, classes, pericias = RacaFileAdapter(), ClasseFileAdapter(), PericiasFileAdapter()
     magias = MagiasFileAdapter()
     return App(

@@ -1,7 +1,7 @@
 # RPG — Ficha Digital D&D 5e (API)
 
 Backend de uma ficha digital de Dungeons & Dragons 5ª Edição, para usar **durante a sessão ao vivo**.
-É uma API REST em [FastAPI](https://fastapi.tiangolo.com/) com persistência em SQLite, pensada para ser
+É uma API REST em [FastAPI](https://fastapi.tiangolo.com/) com persistência em **PostgreSQL** (produção) ou **SQLite** (desenvolvimento local), pensada para ser
 consumida por um app Android (Flutter), mas independente de qualquer interface.
 
 O servidor aplica as regras do sistema: bônus raciais, PV por nível, modificadores, proficiência, perícias,
@@ -15,8 +15,12 @@ python -m venv .venv
 source .venv/bin/activate       # Linux/macOS
 
 pip install -r requirements.txt
-python main.py                  # ou: uvicorn api.main:app --reload
+python main.py                  # lê o .env; ou: uvicorn api.main:app --reload --env-file .env
 ```
+
+Sem `DATABASE_URL`, a API usa um SQLite local, criado automaticamente. Para usar PostgreSQL, coloque
+`DATABASE_URL=postgresql://...` no arquivo `.env` (ignorado pelo git). As tabelas são criadas e migradas
+ao iniciar.
 
 - Documentação interativa (Swagger): <http://127.0.0.1:8000/docs>
 - Esquema OpenAPI (para gerar o cliente do app): <http://127.0.0.1:8000/openapi.json>
@@ -30,7 +34,10 @@ python main.py                  # ou: uvicorn api.main:app --reload
 |---|---|---|
 | `SECRET_KEY` | aleatória a cada execução | Assina os tokens JWT. **Defina em produção**, senão todos são deslogados ao reiniciar. |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `10080` (7 dias) | Validade do token. |
-| `RPG_DB_PATH` | `src/infrastructure/persistence/rpg_characters.db` | Caminho do banco SQLite (as tabelas são criadas automaticamente). |
+| `DATABASE_URL` | vazio | Connection string do PostgreSQL. Se definida, a API usa Postgres e aplica as migrações ao iniciar; senão, usa SQLite. |
+| `DB_POOL_MAX` | `5` | Máximo de conexões simultâneas no pool do Postgres. |
+| `RPG_DB_PATH` | `src/infrastructure/persistence/rpg_characters.db` | Caminho do banco SQLite (só sem `DATABASE_URL`). |
+| `TEST_DATABASE_URL` | vazio | Banco Postgres **descartável** para os testes (as tabelas são esvaziadas!). |
 | `CORS_ORIGINS` | vazio | Origens liberadas, separadas por vírgula. Só é necessário para clientes web (ex.: Flutter Web). |
 | `HOST` / `PORT` / `RELOAD` | `127.0.0.1` / `8000` / `false` | Usadas pelo `main.py`. |
 
@@ -100,7 +107,8 @@ de magias em `spells_data.py` traz apenas exemplos e pode ser ampliado.
 
 O núcleo da aplicação (domínio e casos de uso) não conhece HTTP, banco de dados nem bibliotecas
 de criptografia. Ele define **portas** (interfaces) e o mundo externo se conecta a ele por
-**adaptadores**. Trocar o SQLite por Postgres, ou a API REST por uma CLI, não exige mudar uma linha do núcleo.
+**adaptadores**. Na prática, o projeto já troca entre SQLite e PostgreSQL só pela variável `DATABASE_URL`, sem
+mudar uma linha do núcleo; trocar a API REST por uma CLI também não exigiria.
 
 ```mermaid
 flowchart LR
@@ -122,6 +130,7 @@ flowchart LR
     end
 
     subgraph saida["Adaptadores de saída (driven) · src/infrastructure"]
+        PG["PostgreSQL"]
         SQL["SQLite"]
         MEM["Em memória"]
         ARQ["Arquivos de dados<br/>raças, classes, perícias"]
@@ -132,6 +141,7 @@ flowchart LR
     TESTES --> UC
     UC --> ENT
     UC --> PORTAS
+    PG -. implementa .-> PORTAS
     SQL -. implementa .-> PORTAS
     MEM -. implementa .-> PORTAS
     ARQ -. implementa .-> PORTAS
@@ -146,11 +156,12 @@ flowchart LR
 | | `src/domain/exceptions.py` | `RecursoNaoEncontrado`, `DadosInvalidos`, `AcessoNegado` | — |
 | **Aplicação** | `src/application/use_cases` | **Portas de entrada**: orquestram entidades e portas; aplicam as regras de permissão | domínio |
 | | `src/application/dto.py` | Contratos de entrada e saída dos casos de uso (`DadosNovoPersonagem`, `FichaPersonagem`...) | domínio |
-| **Infraestrutura** | `src/infrastructure/adapters/database` | Repositórios SQLite | domínio |
+| **Infraestrutura** | `src/infrastructure/adapters/postgres` | Repositórios PostgreSQL (produção) | domínio |
+| | `src/infrastructure/adapters/database` | Repositórios SQLite (desenvolvimento) | domínio |
 | | `src/infrastructure/adapters/memory` | Repositórios em memória (testes) | domínio |
 | | `src/infrastructure/adapters/data_files` | Raças, classes e perícias a partir de dados estáticos | domínio |
 | | `src/infrastructure/adapters/security` | Hash de senha com bcrypt | domínio |
-| | `src/infrastructure/persistence` | Conexão e criação das tabelas SQLite | — |
+| | `src/infrastructure/persistence` | Conexão SQLite; pool de conexões e migrações do PostgreSQL (`postgres/migrations/*.sql`) | — |
 | **Entrada** | `api/` | Rotas, schemas JSON, JWT e tradução de exceções de domínio em HTTP | aplicação |
 | | `api/dependencies.py` | **Raiz de composição**: único ponto que instancia os adaptadores concretos e os injeta nos casos de uso | tudo |
 
@@ -174,8 +185,38 @@ infraestrutura ou uma rota da API acessar um repositório diretamente.
 ```bash
 pytest                    # tudo
 pytest tests/unit         # domínio + casos de uso com adaptadores em memória (sem banco, sem HTTP)
+pytest tests/contract     # mesmas regras de persistência contra memória, SQLite e PostgreSQL
 pytest tests/integration  # API completa com SQLite temporário
+API_TESTS_POSTGRES=1 pytest tests/integration   # API completa contra o PostgreSQL de testes
 ```
 
-Os testes de unidade montam os casos de uso com os adaptadores **em memória** e um hash falso. É o mesmo
-código que roda em produção com SQLite e bcrypt, o que demonstra na prática o desacoplamento das portas.
+- **Unidade:** os casos de uso rodam com os adaptadores **em memória** e um hash falso. É o mesmo código de
+  produção, o que demonstra o desacoplamento das portas.
+- **Contrato** (`tests/contract`): cada teste roda uma vez para cada implementação das portas de persistência.
+  Se todas passam, elas são intercambiáveis. Esses testes já encontraram diferenças reais entre os adaptadores
+  (ordem das associações no SQLite e limpeza de associações no adaptador em memória).
+- Os testes com PostgreSQL só rodam se `TEST_DATABASE_URL` estiver no ambiente ou no `.env`. Os testes nunca
+  usam `DATABASE_URL`.
+
+## Deploy
+
+Sugestão de baixo custo: **banco no [Neon](https://neon.tech)** (PostgreSQL gerenciado) e **API em qualquer
+plataforma que rode Docker** (Render, Railway, Fly.io...), usando o [`Dockerfile`](Dockerfile) do projeto.
+
+1. **Banco:** no Neon, crie o projeto e copie a connection string do branch principal (a de testes deve ser
+   outro branch).
+2. **API:** crie um serviço a partir deste repositório usando o `Dockerfile` e defina as variáveis:
+
+   | Variável | Valor |
+   |---|---|
+   | `DATABASE_URL` | connection string do Neon (com `sslmode=require`) |
+   | `SECRET_KEY` | texto aleatório longo, ex.: `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+   | `CORS_ORIGINS` | só se houver cliente web (ex.: Flutter Web) |
+
+3. **Verifique:** `GET /health` deve responder `{"status": "ok"}`, e `/docs` abre o Swagger.
+
+As tabelas são criadas na primeira inicialização. Como os dados ficam no Neon, o container não precisa de
+disco persistente e pode ser recriado a qualquer momento.
+
+> Em planos gratuitos que "adormecem" o serviço (ex.: Render), a primeira requisição depois de um tempo parado
+> pode levar perto de 1 minuto. O Neon também suspende o banco ocioso, mas acorda em segundos.

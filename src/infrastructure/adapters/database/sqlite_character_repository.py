@@ -82,7 +82,8 @@ class SQLitePersonagemRepository(PersonagemRepositoryPort):
         rows = self._db_manager.fetch_all(
             """SELECT p.* FROM personagens p
                JOIN mesas_personagens mp ON p.id = mp.personagem_id
-               WHERE mp.mesa_id = ?""",
+               WHERE mp.mesa_id = ?
+               ORDER BY mp.rowid""",
             (mesa_id,),
         )
         return [self._row_to_personagem(row) for row in rows]

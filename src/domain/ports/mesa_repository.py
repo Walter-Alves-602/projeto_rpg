@@ -13,6 +13,9 @@ class MesaRepositoryPort(ABC):
 
     As operações de associação são idempotentes: adicionar algo que já existe, ou remover
     algo que não existe, não gera erro.
+
+    As listas `mestres`, `jogadores` e `personagens` devolvidas preservam a ORDEM DE INSERÇÃO
+    (o primeiro mestre é quem criou a mesa).
     """
 
     @abstractmethod

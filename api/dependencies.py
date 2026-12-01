@@ -2,10 +2,16 @@
 Raiz de composição (composition root).
 
 Único lugar que conhece as implementações concretas: escolhe os adaptadores de saída
-(SQLite, arquivos de dados, bcrypt) e os injeta nos casos de uso. As rotas só recebem
-os casos de uso.
+(banco de dados, arquivos de dados, bcrypt) e os injeta nos casos de uso. As rotas só
+recebem os casos de uso.
+
+Troca de banco sem mudar o núcleo:
+- DATABASE_URL definida  -> PostgreSQL (produção, ex.: Neon);
+- DATABASE_URL ausente   -> SQLite local (desenvolvimento).
 """
-from typing import Optional
+import logging
+import os
+from typing import Callable, List, Optional, Tuple
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -16,18 +22,48 @@ from src.application.use_cases import (AutenticacaoUseCase, CatalogoUseCase, Ger
 from src.domain.models import Usuario
 from src.infrastructure.adapters.data_files import (ClasseFileAdapter, HabilidadesRaciaisFileAdapter,
                                                     MagiasFileAdapter, PericiasFileAdapter, RacaFileAdapter)
-from src.infrastructure.adapters.database import (SQLiteMesaRepository, SQLitePersonagemRepository,
-                                                  SQLiteUsuarioRepository)
+from src.domain.ports import MesaRepositoryPort, PersonagemRepositoryPort, UsuarioRepositoryPort
 from src.infrastructure.adapters.security import BcryptHashSenha
-from src.infrastructure.persistence import DatabaseManager
+
+logger = logging.getLogger(__name__)
+
+# Funções a chamar no desligamento da aplicação (ex.: fechar o pool do Postgres)
+ao_encerrar: List[Callable[[], None]] = []
+
+_Repos = Tuple[UsuarioRepositoryPort, MesaRepositoryPort, PersonagemRepositoryPort]
+
+
+def _repositorios_postgres(url: str) -> _Repos:
+    # Imports locais: o psycopg só é carregado quando o Postgres é realmente usado
+    from src.infrastructure.adapters.postgres import (PostgresMesaRepository, PostgresPersonagemRepository,
+                                                      PostgresUsuarioRepository)
+    from src.infrastructure.persistence.postgres import PostgresDatabase
+
+    db = PostgresDatabase(url, tamanho_max_pool=int(os.environ.get("DB_POOL_MAX", "5")))
+    aplicadas = db.aplicar_migracoes()
+    if aplicadas:
+        logger.info("Migrações aplicadas: %s", ", ".join(aplicadas))
+    ao_encerrar.append(db.fechar)
+    return PostgresUsuarioRepository(db), PostgresMesaRepository(db), PostgresPersonagemRepository(db)
+
+
+def _repositorios_sqlite() -> _Repos:
+    from src.infrastructure.adapters.database import (SQLiteMesaRepository, SQLitePersonagemRepository,
+                                                      SQLiteUsuarioRepository)
+    from src.infrastructure.persistence import DatabaseManager
+
+    db = DatabaseManager()
+    db.create_tables()
+    return SQLiteUsuarioRepository(db), SQLiteMesaRepository(db), SQLitePersonagemRepository(db)
+
 
 # ---------------------------------------------------------------- adaptadores de saída
-_db = DatabaseManager()
-_db.create_tables()
+_database_url = os.environ.get("DATABASE_URL")
+_usuarios, _mesas, _personagens = (
+    _repositorios_postgres(_database_url) if _database_url else _repositorios_sqlite()
+)
+logger.info("Banco de dados: %s", "PostgreSQL" if _database_url else "SQLite (local)")
 
-_usuarios = SQLiteUsuarioRepository(_db)
-_mesas = SQLiteMesaRepository(_db)
-_personagens = SQLitePersonagemRepository(_db)
 _racas = RacaFileAdapter()
 _classes = ClasseFileAdapter()
 _pericias = PericiasFileAdapter()

@@ -50,10 +50,11 @@ class SQLiteMesaRepository(MesaRepositoryPort):
             return None
 
         usuarios = self.db_manager.fetch_all(
-            "SELECT usuario_id, papel FROM mesas_usuarios WHERE mesa_id = ?", (mesa_id,)
+            # ORDER BY rowid preserva a ordem de inserção (sem ele, o SQLite segue o índice da PK)
+            "SELECT usuario_id, papel FROM mesas_usuarios WHERE mesa_id = ? ORDER BY rowid", (mesa_id,)
         )
         personagens = self.db_manager.fetch_all(
-            "SELECT personagem_id FROM mesas_personagens WHERE mesa_id = ?", (mesa_id,)
+            "SELECT personagem_id FROM mesas_personagens WHERE mesa_id = ? ORDER BY rowid", (mesa_id,)
         )
         return Mesa(
             id=row["id"],

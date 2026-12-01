@@ -4,15 +4,28 @@ Aplicação FastAPI: adaptador de entrada HTTP do hexágono.
 Monta as rotas, configura CORS e traduz as exceções de domínio para códigos HTTP,
 de modo que os casos de uso nunca precisem conhecer HTTP.
 """
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from api.config import CORS_ORIGINS
+from api.dependencies import ao_encerrar
 from api.routes import api_router
 from src.domain.exceptions import AcessoNegado, DadosInvalidos, RecursoNaoEncontrado
 
+
+@asynccontextmanager
+async def ciclo_de_vida(app: FastAPI):
+    """Executa limpezas ao desligar o servidor (ex.: fechar conexões com o banco)."""
+    yield
+    for encerrar in ao_encerrar:
+        encerrar()
+
+
 app = FastAPI(
+    lifespan=ciclo_de_vida,
     title="RPG - Ficha Digital D&D 5e",
     version="1.0.0",
     description="API para gerenciar personagens e mesas de D&D 5e. Autentique em `/api/v1/auth/login` "

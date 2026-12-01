@@ -2,6 +2,12 @@
 import os
 
 import uvicorn
+from dotenv import load_dotenv
+
+# Em desenvolvimento, lê variáveis do arquivo .env (ex.: DATABASE_URL, SECRET_KEY).
+# Em produção, a plataforma de hospedagem define as variáveis; o .env nem existe lá.
+# Variáveis já definidas no ambiente têm prioridade sobre o arquivo.
+load_dotenv()
 
 if __name__ == "__main__":
     uvicorn.run(

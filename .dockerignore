@@ -1,0 +1,11 @@
+.venv
+.git
+.env
+*.env
+*.db
+**/__pycache__
+.pytest_cache
+tests
+.vscode
+.idea
+*.pdf

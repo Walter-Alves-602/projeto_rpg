@@ -2,6 +2,11 @@
 fastapi>=0.115
 uvicorn[standard]>=0.34
 pyjwt>=2.10
+python-dotenv>=1.0
+
+# Banco de dados (SQLite vem com o Python; PostgreSQL via psycopg)
+psycopg[binary]>=3.2
+psycopg-pool>=3.2
 
 # Domínio / segurança
 pydantic>=2.11,<3

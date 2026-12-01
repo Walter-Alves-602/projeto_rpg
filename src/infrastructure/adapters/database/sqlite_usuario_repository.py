@@ -42,6 +42,7 @@ class SQLiteUsuarioRepository(UsuarioRepositoryPort):
             FROM usuarios u
             JOIN mesas_usuarios mu ON mu.usuario_id = u.id
             WHERE mu.mesa_id = ?
+            ORDER BY mu.rowid
         """
         rows = self.db_manager.fetch_all(query, (mesa_id,))
         return [self._row_to_usuario(row) for row in rows]

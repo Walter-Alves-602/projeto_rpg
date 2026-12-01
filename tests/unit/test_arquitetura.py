@@ -16,11 +16,11 @@ RAIZ = Path(__file__).resolve().parents[2]
 PROIBIDOS = {
     "src/domain": [
         "src.application", "src.infrastructure", "api",
-        "fastapi", "starlette", "sqlite3", "bcrypt", "jwt",
+        "fastapi", "starlette", "sqlite3", "psycopg", "psycopg_pool", "bcrypt", "jwt",
     ],
     "src/application": [
         "src.infrastructure", "api",
-        "fastapi", "starlette", "sqlite3", "bcrypt", "jwt",
+        "fastapi", "starlette", "sqlite3", "psycopg", "psycopg_pool", "bcrypt", "jwt",
     ],
     "src/infrastructure": ["src.application", "api", "fastapi", "starlette"],
 }

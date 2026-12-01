@@ -14,8 +14,8 @@ from src.domain.ports import MesaRepositoryPort, PersonagemRepositoryPort, Usuar
 
 class InMemoryUsuarioRepository(UsuarioRepositoryPort):
     """
-    Recebe o repositório de mesas porque `buscar_por_mesa` precisa saber quem participa
-    da mesa (no SQLite isso é um JOIN entre tabelas).
+    Recebe o repositório de mesas porque `buscar_por_mesa` e `excluir_usuario` envolvem
+    as associações com mesas (num banco relacional, um JOIN e um ON DELETE CASCADE).
     """
 
     def __init__(self, mesas: Optional["InMemoryMesaRepository"] = None):
@@ -39,14 +39,20 @@ class InMemoryUsuarioRepository(UsuarioRepositoryPort):
         return [self._dados[uid].model_copy(deep=True) for uid in mesa.mestres + mesa.jogadores if uid in self._dados]
 
     def excluir_usuario(self, username: str) -> None:
-        self._dados = {k: u for k, u in self._dados.items() if u.username != username}
+        usuario = next((u for u in self._dados.values() if u.username == username), None)
+        if not usuario:
+            return
+        del self._dados[usuario.id]
+        if self._mesas:
+            self._mesas.remover_usuario_de_todas(usuario.id)
 
 
 class InMemoryPersonagemRepository(PersonagemRepositoryPort):
-    """Dicionário id -> Personagem."""
+    """Dicionário id -> Personagem. Conhece as mesas para `listar_por_mesa` e para limpar associações em `deletar`."""
 
-    def __init__(self):
+    def __init__(self, mesas: Optional["InMemoryMesaRepository"] = None):
         self._dados: Dict[str, Personagem] = {}
+        self._mesas = mesas
 
     def salvar(self, personagem: Personagem) -> None:
         self._dados[personagem.id] = personagem.model_copy(deep=True)
@@ -68,10 +74,13 @@ class InMemoryPersonagemRepository(PersonagemRepositoryPort):
         return [p.model_copy(deep=True) for p in self._dados.values() if p.jogador == jogador_id]
 
     def listar_por_mesa(self, mesa_id: str) -> List[Personagem]:
-        raise NotImplementedError("Use InMemoryMesaRepository + listar_por_ids.")
+        mesa = self._mesas.buscar_por_id(mesa_id) if self._mesas else None
+        return self.listar_por_ids(mesa.personagens) if mesa else []
 
     def deletar(self, personagem_id: str) -> None:
         self._dados.pop(personagem_id, None)
+        if self._mesas:
+            self._mesas.remover_personagem_de_todas(personagem_id)
 
 
 class InMemoryMesaRepository(MesaRepositoryPort):
@@ -123,3 +132,13 @@ class InMemoryMesaRepository(MesaRepositoryPort):
         mesa = self._dados.get(mesa_id)
         if mesa and personagem_id in mesa.personagens:
             mesa.personagens.remove(personagem_id)
+
+    # Equivalentes ao ON DELETE CASCADE do banco relacional (usados pelos outros repositórios em memória)
+
+    def remover_usuario_de_todas(self, usuario_id: str) -> None:
+        for mesa_id in list(self._dados):
+            self.remover_usuario(mesa_id, usuario_id)
+
+    def remover_personagem_de_todas(self, personagem_id: str) -> None:
+        for mesa_id in list(self._dados):
+            self.remover_personagem(mesa_id, personagem_id)
