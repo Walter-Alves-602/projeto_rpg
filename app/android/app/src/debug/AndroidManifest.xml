@@ -5,6 +5,7 @@
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Só no debug: permite HTTP sem TLS para testar com a API local
-         (flutter run --dart-define=API_URL=http://10.0.2.2:8000). Release continua só HTTPS. -->
+         (API_URL=http://10.0.2.2:8000, ver app/README.md). Release continua só HTTPS.
+         Atenção: comentários XML não podem conter dois hífens seguidos. -->
     <application android:usesCleartextTraffic="true" />
 </manifest>
