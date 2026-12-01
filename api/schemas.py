@@ -209,7 +209,9 @@ class AdicionarPersonagemMesaIn(BaseModel):
 
 
 class RolagemIn(BaseModel):
-    notacao: str = Field(examples=["1d20+5", "2d6", "d8-1"], max_length=20)
+    notacao: str = Field(
+        examples=["1d20+5", "2d6", "d8-1"], max_length=20, pattern=r"^\s*\d*\s*[dD]\s*\d+\s*([+-]\s*\d+)?\s*$"
+    )
 
 
 class RolagemOut(BaseModel):

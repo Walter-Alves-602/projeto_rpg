@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 from api.main import app
 from api.security import criar_token_acesso
-from conftest import API, criar_personagem
+from tests.integration.conftest import API, criar_personagem
 
 # ------------------------------------------------------------------ autenticação
 
@@ -63,7 +63,8 @@ def test_rolar_dados(anonimo):
     assert r.status_code == 200 and len(corpo["rolagens"]) == 2
     assert corpo["total"] == sum(corpo["rolagens"]) + 3
     assert anonimo.post(f"{API}/dados/rolar", json={"notacao": "abc"}).status_code == 422
-    assert anonimo.post(f"{API}/dados/rolar", json={"notacao": "1000d6"}).status_code == 422
+    # Formato inválido = 422 (schema); acima dos limites = 400 (regra de negócio do caso de uso)
+    assert anonimo.post(f"{API}/dados/rolar", json={"notacao": "1000d6"}).status_code == 400
 
 
 # ------------------------------------------------------------------ personagens

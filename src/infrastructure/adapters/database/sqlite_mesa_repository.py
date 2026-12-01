@@ -2,7 +2,7 @@ from typing import List, Optional
 
 from src.domain.models import Mesa
 from src.domain.ports import MesaRepositoryPort
-from src.persistence import DatabaseManager
+from src.infrastructure.persistence import DatabaseManager
 
 
 class SQLiteMesaRepository(MesaRepositoryPort):

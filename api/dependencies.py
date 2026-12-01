@@ -1,47 +1,55 @@
+"""
+Raiz de composição (composition root).
+
+Único lugar que conhece as implementações concretas: escolhe os adaptadores de saída
+(SQLite, arquivos de dados, bcrypt) e os injeta nos casos de uso. As rotas só recebem
+os casos de uso.
+"""
 from typing import Optional
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from api.security import obter_usuario_id_do_token
-from src.application.use_cases import GerenciarMesaUseCase, GerenciarPersonagemUseCase
+from src.application.use_cases import (AutenticacaoUseCase, CatalogoUseCase, GerenciarMesaUseCase,
+                                       GerenciarPersonagemUseCase, RolarDadosUseCase)
 from src.domain.models import Usuario
-from src.domain.services import AutenticacaoService
 from src.infrastructure.adapters.data_files import (ClasseFileAdapter, HabilidadesRaciaisFileAdapter,
                                                     PericiasFileAdapter, RacaFileAdapter)
 from src.infrastructure.adapters.database import (SQLiteMesaRepository, SQLitePersonagemRepository,
                                                   SQLiteUsuarioRepository)
-from src.persistence import DatabaseManager
+from src.infrastructure.adapters.security import BcryptHashSenha
+from src.infrastructure.persistence import DatabaseManager
 
-db_manager = DatabaseManager()
-db_manager.create_tables()
+# ---------------------------------------------------------------- adaptadores de saída
+_db = DatabaseManager()
+_db.create_tables()
 
-usuario_repository = SQLiteUsuarioRepository(db_manager)
-mesa_repository = SQLiteMesaRepository(db_manager)
-personagem_repository = SQLitePersonagemRepository(db_manager)
-raca_repository = RacaFileAdapter()
-classe_repository = ClasseFileAdapter()
-habilidades_raciais_repository = HabilidadesRaciaisFileAdapter()
-pericia_repository = PericiasFileAdapter()
+_usuarios = SQLiteUsuarioRepository(_db)
+_mesas = SQLiteMesaRepository(_db)
+_personagens = SQLitePersonagemRepository(_db)
+_racas = RacaFileAdapter()
+_classes = ClasseFileAdapter()
+_pericias = PericiasFileAdapter()
+_habilidades_raciais = HabilidadesRaciaisFileAdapter()
 
-autenticacao_service = AutenticacaoService(usuario_repository)
-gerenciar_mesa_uc = GerenciarMesaUseCase(mesa_repository, usuario_repository, personagem_repository)
+# ---------------------------------------------------------------- casos de uso (portas de entrada)
+autenticacao_uc = AutenticacaoUseCase(_usuarios, BcryptHashSenha())
+catalogo_uc = CatalogoUseCase(_racas, _classes, _pericias)
+rolar_dados_uc = RolarDadosUseCase()
+gerenciar_mesa_uc = GerenciarMesaUseCase(_mesas, _usuarios, _personagens)
 gerenciar_personagem_uc = GerenciarPersonagemUseCase(
-    personagem_repository,
-    raca_repository,
-    classe_repository,
-    habilidades_raciais_repository,
-    mesa_repository,
-    pericia_repository,
+    _personagens, _racas, _classes, _habilidades_raciais, _pericias, _mesas
 )
 
+# ---------------------------------------------------------------- autenticação HTTP
 _bearer = HTTPBearer(auto_error=False, description="Token obtido em POST /api/v1/auth/login")
 
 
 def usuario_atual(credenciais: Optional[HTTPAuthorizationCredentials] = Depends(_bearer)) -> Usuario:
     """Dependência: valida o token Bearer e devolve o usuário autenticado (401 caso contrário)."""
     usuario_id = obter_usuario_id_do_token(credenciais.credentials) if credenciais else None
-    usuario = usuario_repository.buscar_por_id(usuario_id) if usuario_id else None
+    usuario = autenticacao_uc.buscar_usuario(usuario_id) if usuario_id else None
     if not usuario:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

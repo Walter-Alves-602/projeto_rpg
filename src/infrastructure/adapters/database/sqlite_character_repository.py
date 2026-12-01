@@ -3,7 +3,7 @@ from typing import List, Optional
 
 from src.domain.models import Personagem
 from src.domain.ports import PersonagemRepositoryPort
-from src.persistence import DatabaseManager
+from src.infrastructure.persistence import DatabaseManager
 
 
 class SQLitePersonagemRepository(PersonagemRepositoryPort):
@@ -56,7 +56,7 @@ class SQLitePersonagemRepository(PersonagemRepositoryPort):
             personagem.forca, personagem.destreza, personagem.constituicao, 
             personagem.inteligencia, personagem.sabedoria, personagem.carisma,
             personagem.pontos_de_vida_max, personagem.pontos_de_vida_atual, personagem.deslocamento,
-            json.dumps(personagem.habilidades_raciais), json.dumps(personagem.habilidades_extras),
+            json.dumps(personagem.habilidades_raciais), json.dumps([h.model_dump() for h in personagem.habilidades_extras]),
             json.dumps(personagem.proficiencias_armas), json.dumps(personagem.proficiencias_armaduras),
             json.dumps(personagem.testes_de_resistencia), json.dumps(personagem.pericias_escolhidas),
             json.dumps(personagem.inventario), json.dumps(personagem.linguas), json.dumps(personagem.ferramentas)

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from api.dependencies import autenticacao_service, usuario_atual
+from api.dependencies import autenticacao_uc, usuario_atual
 from api.schemas import ErroOut, LoginIn, RegistroIn, TokenOut, UsuarioOut
 from api.security import criar_token_acesso
 from src.domain.models import Usuario
@@ -20,13 +20,12 @@ def _token_para(usuario: Usuario) -> TokenOut:
 )
 def registrar(dados: RegistroIn):
     """Cria a conta e já devolve um token de acesso."""
-    usuario = autenticacao_service.registrar_usuario(dados.username, dados.password, dados.papel)
-    return _token_para(usuario)
+    return _token_para(autenticacao_uc.registrar(dados.username, dados.password, dados.papel))
 
 
 @router.post("/auth/login", response_model=TokenOut, responses={401: {"model": ErroOut}})
 def login(dados: LoginIn):
-    usuario = autenticacao_service.autenticar_usuario(dados.username, dados.password)
+    usuario = autenticacao_uc.autenticar(dados.username, dados.password)
     if not usuario:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Usuário ou senha inválidos.")
     return _token_para(usuario)

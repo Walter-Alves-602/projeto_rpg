@@ -1,16 +1,11 @@
-import unicodedata
-from typing import Dict
+from typing import List
 
+from src.domain.models import Pericia
+from src.domain.models.atributos import chave_do_atributo
 from src.domain.ports import PericiaRepositoryPort
 from src.infrastructure.adapters.data_files.pericias_data import PERICIAS
 
 
-def _chave_atributo(nome: str) -> str:
-    """'Inteligência' -> 'inteligencia', 'Força' -> 'forca'."""
-    sem_acento = unicodedata.normalize("NFKD", nome).encode("ascii", "ignore").decode("ascii")
-    return sem_acento.lower()
-
-
 class PericiasFileAdapter(PericiaRepositoryPort):
-    def get_all(self) -> Dict[str, str]:
-        return {pericia: _chave_atributo(atributo) for pericia, atributo in PERICIAS.items()}
+    def listar(self) -> List[Pericia]:
+        return [Pericia(nome=nome, atributo=chave_do_atributo(atributo)) for nome, atributo in PERICIAS.items()]

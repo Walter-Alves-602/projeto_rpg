@@ -4,9 +4,6 @@ from typing import Optional
 
 class HabilidadesRaciaisRepositoryPort(ABC):
     @abstractmethod
-    def get_habilidade_descricao(self, nome_habilidade: str) -> Optional[str]:
-        """
-        Retorna a descrição de uma habilidade racial dado o seu nome.
-        Retorna None se a habilidade não for encontrada.
-        """
-        pass
+    def buscar_descricao(self, nome_habilidade: str) -> Optional[str]:
+        """Descrição de uma habilidade racial, ou None se não existir."""
+        ...

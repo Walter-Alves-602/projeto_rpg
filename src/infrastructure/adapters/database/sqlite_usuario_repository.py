@@ -2,7 +2,7 @@ from typing import List, Optional
 
 from src.domain.models import PapelUsuario, Usuario
 from src.domain.ports import UsuarioRepositoryPort
-from src.persistence import DatabaseManager
+from src.infrastructure.persistence import DatabaseManager
 
 
 class SQLiteUsuarioRepository(UsuarioRepositoryPort):

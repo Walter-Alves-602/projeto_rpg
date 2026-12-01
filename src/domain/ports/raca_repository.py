@@ -1,15 +1,14 @@
 from abc import ABC, abstractmethod
+from typing import List, Optional
+
+from src.domain.models import Raca
 
 
 class RacaRepositoryPort(ABC):
     @abstractmethod
-    def get_raca(self, nome_raca: str) -> dict:
-        """
-        Retorna os dados de uma raça específica.
-        """
-        pass
+    def buscar_por_nome(self, nome: str) -> Optional[Raca]:
+        ...
 
     @abstractmethod
-    def get_all_raca_names(self) -> list:
-        """Retorna os nomes de todas as raças disponíveis."""
-        pass
+    def listar(self) -> List[Raca]:
+        ...

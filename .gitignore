@@ -1,6 +1,6 @@
 dd-5e-livro-do-jogador-fundo-branco-biblioteca-c3a9lfica.pdf
 .vscode
-src/persistence/rpg_characters.db
+*.db
 to-do.txt
 .idea
 ### Python ###

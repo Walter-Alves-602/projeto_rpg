@@ -30,7 +30,7 @@ python main.py                  # ou: uvicorn api.main:app --reload
 |---|---|---|
 | `SECRET_KEY` | aleatória a cada execução | Assina os tokens JWT. **Defina em produção**, senão todos são deslogados ao reiniciar. |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `10080` (7 dias) | Validade do token. |
-| `RPG_DB_PATH` | `src/persistence/rpg_characters.db` | Caminho do banco SQLite (as tabelas são criadas automaticamente). |
+| `RPG_DB_PATH` | `src/infrastructure/persistence/rpg_characters.db` | Caminho do banco SQLite (as tabelas são criadas automaticamente). |
 | `CORS_ORIGINS` | vazio | Origens liberadas, separadas por vírgula. Só é necessário para clientes web (ex.: Flutter Web). |
 | `HOST` / `PORT` / `RELOAD` | `127.0.0.1` / `8000` / `false` | Usadas pelo `main.py`. |
 
@@ -74,23 +74,86 @@ ou token inválido), `403` (sem permissão), `404` (não encontrado) e `422` (fo
 | Alterar a ficha | o dono e os mestres de uma mesa em que o personagem está |
 | Excluir o personagem | o dono |
 
-## Arquitetura
+## Arquitetura hexagonal (Ports and Adapters)
 
-Camadas inspiradas em Clean Architecture / Ports and Adapters:
+O núcleo da aplicação (domínio e casos de uso) não conhece HTTP, banco de dados nem bibliotecas
+de criptografia. Ele define **portas** (interfaces) e o mundo externo se conecta a ele por
+**adaptadores**. Trocar o SQLite por Postgres, ou a API REST por uma CLI, não exige mudar uma linha do núcleo.
 
-* **Domain (`src/domain/`)** — modelos, portas (interfaces de repositório), serviços (`AutenticacaoService`,
-  `DiceRoller`) e exceções de domínio.
-* **Application (`src/application/`)** — casos de uso (`GerenciarPersonagemUseCase`, `GerenciarMesaUseCase`),
-  com as regras do jogo e as permissões.
-* **Infrastructure (`src/infrastructure/`)** — adaptadores SQLite e dados estáticos (raças, classes, perícias,
-  magias, armas).
-* **Persistence (`src/persistence/`)** — conexão e criação das tabelas.
-* **API (`api/`)** — rotas FastAPI, schemas (contrato JSON), autenticação JWT.
+```mermaid
+flowchart LR
+    subgraph entrada["Adaptadores de entrada (driving)"]
+        API["API REST<br/>FastAPI · api/"]
+        TESTES["Testes de unidade<br/>tests/unit"]
+    end
+
+    subgraph hexagono["Núcleo"]
+        subgraph app["Aplicação · src/application"]
+            UC["Casos de uso<br/>(portas de entrada)"]
+            DTO["DTOs"]
+        end
+        subgraph dom["Domínio · src/domain"]
+            ENT["Entidades<br/>Personagem, Mesa, Raca, Classe..."]
+            SRV["Serviços<br/>DiceRoller"]
+            PORTAS["Portas de saída<br/>RepositoryPorts, HashSenhaPort"]
+        end
+    end
+
+    subgraph saida["Adaptadores de saída (driven) · src/infrastructure"]
+        SQL["SQLite"]
+        MEM["Em memória"]
+        ARQ["Arquivos de dados<br/>raças, classes, perícias"]
+        BCR["bcrypt"]
+    end
+
+    API --> UC
+    TESTES --> UC
+    UC --> ENT
+    UC --> PORTAS
+    SQL -. implementa .-> PORTAS
+    MEM -. implementa .-> PORTAS
+    ARQ -. implementa .-> PORTAS
+    BCR -. implementa .-> PORTAS
+```
+
+| Camada | Pasta | Responsabilidade | Pode depender de |
+|---|---|---|---|
+| **Domínio** | `src/domain/models` | Entidades e objetos de valor com as regras de D&D: bônus racial (`Raca`), PV por nível e validação de perícias (`Classe`), valores derivados e alterações da ficha (`Personagem`), pertencimento (`Mesa`) | nada além de Python e Pydantic |
+| | `src/domain/ports` | **Portas de saída**: o que o núcleo precisa do mundo externo (repositórios, hash de senha) | domínio |
+| | `src/domain/services` | Serviços de domínio sem estado (`DiceRoller`) | domínio |
+| | `src/domain/exceptions.py` | `RecursoNaoEncontrado`, `DadosInvalidos`, `AcessoNegado` | — |
+| **Aplicação** | `src/application/use_cases` | **Portas de entrada**: orquestram entidades e portas; aplicam as regras de permissão | domínio |
+| | `src/application/dto.py` | Contratos de entrada e saída dos casos de uso (`DadosNovoPersonagem`, `FichaPersonagem`...) | domínio |
+| **Infraestrutura** | `src/infrastructure/adapters/database` | Repositórios SQLite | domínio |
+| | `src/infrastructure/adapters/memory` | Repositórios em memória (testes) | domínio |
+| | `src/infrastructure/adapters/data_files` | Raças, classes e perícias a partir de dados estáticos | domínio |
+| | `src/infrastructure/adapters/security` | Hash de senha com bcrypt | domínio |
+| | `src/infrastructure/persistence` | Conexão e criação das tabelas SQLite | — |
+| **Entrada** | `api/` | Rotas, schemas JSON, JWT e tradução de exceções de domínio em HTTP | aplicação |
+| | `api/dependencies.py` | **Raiz de composição**: único ponto que instancia os adaptadores concretos e os injeta nos casos de uso | tudo |
+
+### Decisões
+
+- **Pydantic no domínio:** as entidades usam Pydantic pela validação e serialização. É uma dependência de
+  biblioteca, não de infraestrutura (não faz I/O), e foi aceita para evitar duplicar modelos.
+- **Casos de uso como portas de entrada:** cada classe em `use_cases` é a interface pública do núcleo. Os
+  adaptadores de entrada recebem DTOs e entidades e nunca acessam repositórios diretamente.
+- **Regras nas entidades, orquestração nos casos de uso:** "PV não passa do máximo" é do `Personagem`;
+  "só o mestre da mesa pode editar" é do caso de uso, porque depende de consultar outras entidades.
+
+### Garantia automática
+
+[`tests/unit/test_arquitetura.py`](tests/unit/test_arquitetura.py) analisa os imports e **falha se uma
+camada depender de outra proibida**. Por exemplo: o domínio importar `sqlite3`, a aplicação importar a
+infraestrutura ou uma rota da API acessar um repositório diretamente.
 
 ## Testes
 
 ```bash
-pytest
+pytest                    # tudo
+pytest tests/unit         # domínio + casos de uso com adaptadores em memória (sem banco, sem HTTP)
+pytest tests/integration  # API completa com SQLite temporário
 ```
 
-Os testes usam um banco temporário.
+Os testes de unidade montam os casos de uso com os adaptadores **em memória** e um hash falso. É o mesmo
+código que roda em produção com SQLite e bcrypt, o que demonstra na prática o desacoplamento das portas.

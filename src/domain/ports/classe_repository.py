@@ -1,22 +1,14 @@
 from abc import ABC, abstractmethod
+from typing import List, Optional
+
+from src.domain.models import Classe
 
 
 class ClasseRepositoryPort(ABC):
     @abstractmethod
-    def get_classe(self, nome_classe: str) -> dict:
-        """
-        Retorna os dados de uma classe específica.
-        """
-        pass
+    def buscar_por_nome(self, nome: str) -> Optional[Classe]:
+        ...
 
     @abstractmethod
-    def get_pericias_por_classe(self, nome_classe: str) -> list:
-        """
-        Retorna a lista de perícias disponíveis para uma classe específica.
-        """
-        pass
-
-    @abstractmethod
-    def get_all_classe_names(self) -> list:
-        """Retorna os nomes de todas as classes disponíveis."""
-        pass
+    def listar(self) -> List[Classe]:
+        ...

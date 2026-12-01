@@ -1,20 +1,29 @@
-from typing import Any, Dict, List
+from typing import List, Optional
 
+from src.domain.models import Classe
 from src.domain.ports import ClasseRepositoryPort
 from src.infrastructure.adapters.data_files.classes_data import _CLASSES_DATA
 
 
+def _para_classe(nome: str, dados: dict) -> Classe:
+    return Classe(
+        nome=nome,
+        dado_de_vida=dados.get("dado_de_vida", "1d8"),
+        quantidade_de_pericias=dados.get("quantidade_de_pericias", 0),
+        pericias_disponiveis=dados.get("pericias_disponiveis", []),
+        testes_de_resistencia=dados.get("testes_de_resistencia", []),
+        proficiencias_armas=dados.get("proficiencias_armas", []),
+        proficiencias_armaduras=dados.get("proficiencias_armaduras", []),
+        ferramentas=dados.get("ferramentas", []),
+    )
+
+
 class ClasseFileAdapter(ClasseRepositoryPort):
-    def get_classe(self, nome_classe: str) -> Dict[str, Any]:
-        """Retorna os dados de uma classe pelo nome."""
-        return _CLASSES_DATA.get(nome_classe, {})
+    """Adaptador de saída: traduz o formato do arquivo de dados para a entidade Classe."""
 
-    def get_pericias_por_classe(self, nome_classe: str) -> List[str]:
-        """Retorna as perícias disponíveis para uma classe específica."""
-        classe_data = self.get_classe(nome_classe)
-        return classe_data.get("pericias_disponiveis", [])
+    def buscar_por_nome(self, nome: str) -> Optional[Classe]:
+        dados = _CLASSES_DATA.get(nome)
+        return _para_classe(nome, dados) if dados else None
 
-    def get_all_classe_names(self) -> List[str]:
-        """Retorna uma lista com os nomes de todas as classes disponíveis."""
-        return list(_CLASSES_DATA.keys())
-    
+    def listar(self) -> List[Classe]:
+        return [_para_classe(nome, dados) for nome, dados in _CLASSES_DATA.items()]
