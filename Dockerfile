@@ -15,9 +15,12 @@ RUN pip install -r requirements.txt
 COPY api ./api
 COPY src ./src
 
-# Não roda como root dentro do container
-RUN useradd --create-home appuser
+# Não roda como root dentro do container. /app/data é a única pasta gravável:
+# usada pelo SQLite quando não há DATABASE_URL (útil para testar a imagem sem banco externo;
+# em produção use PostgreSQL, pois o disco do container é apagado a cada deploy).
+RUN useradd --create-home appuser && mkdir -p /app/data && chown appuser /app/data
 USER appuser
+ENV RPG_DB_PATH=/app/data/rpg.db
 
 # As plataformas informam a porta pela variável PORT
 ENV PORT=8000

@@ -1,5 +1,7 @@
 # RPG — Ficha Digital D&D 5e (API)
 
+[![CI](https://github.com/Walter-Alves-602/projeto_rpg/actions/workflows/ci.yml/badge.svg)](https://github.com/Walter-Alves-602/projeto_rpg/actions/workflows/ci.yml)
+
 Backend de uma ficha digital de Dungeons & Dragons 5ª Edição, para usar **durante a sessão ao vivo**.
 É uma API REST em [FastAPI](https://fastapi.tiangolo.com/) com persistência em **PostgreSQL** (produção) ou **SQLite** (desenvolvimento local), pensada para ser
 consumida por um app Android (Flutter), mas independente de qualquer interface.
@@ -197,6 +199,15 @@ API_TESTS_POSTGRES=1 pytest tests/integration   # API completa contra o PostgreS
   (ordem das associações no SQLite e limpeza de associações no adaptador em memória).
 - Os testes com PostgreSQL só rodam se `TEST_DATABASE_URL` estiver no ambiente ou no `.env`. Os testes nunca
   usam `DATABASE_URL`.
+
+### Integração contínua
+
+O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda a cada push na `main` e em todo pull
+request:
+
+- **Testes:** a suíte completa, com um PostgreSQL 18 temporário do próprio GitHub (inclui os testes de contrato,
+  o teste de arquitetura e a API contra o Postgres). Não usa segredos nem o banco do Neon.
+- **Docker:** constrói a imagem de produção e faz um teste de fumaça (`/health` e registro de usuário).
 
 ## Deploy
 

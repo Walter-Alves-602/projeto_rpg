@@ -1,5 +1,10 @@
 # Contribuindo
 
+## Antes de abrir um pull request
+
+Rode `pytest` localmente. O CI (GitHub Actions) roda os mesmos testes e o build do Docker em todo pull request,
+e o merge só deve acontecer com ele verde.
+
 ## Padrão de mensagens de commit
 
 O projeto segue o [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/),

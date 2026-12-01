@@ -1,0 +1,106 @@
+# Integração contínua: roda a cada push na main e em todo pull request.
+#
+# Jobs (rodam em paralelo):
+#   testes  -> todos os testes, incluindo os de contrato e a API contra um PostgreSQL real
+#   docker  -> constrói a imagem de produção e faz um teste de fumaça (sobe e responde)
+#
+# O PostgreSQL usado aqui é um container temporário do próprio GitHub (service container):
+# não precisa de segredos nem toca no Neon.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Um push novo no mesmo branch cancela a execução anterior, que ficaria desatualizada
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.14"
+  # Mesmo banco descartável para os testes de contrato e para a suíte da API
+  TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/rpg_testes
+
+jobs:
+  testes:
+    name: Testes (unidade, contrato e API)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rpg_testes
+        ports:
+          - 5432:5432
+        # Espera o banco aceitar conexões antes de começar os passos
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      # Inclui tests/unit/test_arquitetura.py: falha se alguma camada violar a arquitetura hexagonal
+      - name: Testes (unidade + contrato em memória/SQLite/PostgreSQL + API com SQLite)
+        run: pytest -v
+
+      - name: Testes da API contra PostgreSQL
+        run: pytest -v tests/integration
+        env:
+          API_TESTS_POSTGRES: "1"
+
+  docker:
+    name: Imagem Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build da imagem
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true            # disponibiliza a imagem para o passo seguinte (não publica em registro)
+          tags: projeto-rpg-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Sem DATABASE_URL o container usa SQLite em /app/data: suficiente para provar que a imagem sobe
+      - name: Teste de fumaça
+        run: |
+          docker run -d --name api -p 8000:8000 -e SECRET_KEY=chave-apenas-para-o-ci-com-mais-de-32-bytes projeto-rpg-api:ci
+          for _ in $(seq 1 30); do
+            if curl -fs http://localhost:8000/health; then echo; break; fi
+            sleep 1
+          done
+          curl -fs http://localhost:8000/health
+          curl -fs -X POST http://localhost:8000/api/v1/auth/register \
+               -H "Content-Type: application/json" \
+               -d '{"username":"ci","password":"senha123"}' > /dev/null
+          echo "API respondeu corretamente."
+
+      - name: Logs do container (em caso de falha)
+        if: failure()
+        run: docker logs api
