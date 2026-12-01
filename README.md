@@ -211,23 +211,25 @@ request:
 
 ## Deploy
 
-Sugestão de baixo custo: **banco no [Neon](https://neon.tech)** (PostgreSQL gerenciado) e **API em qualquer
-plataforma que rode Docker** (Render, Railway, Fly.io...), usando o [`Dockerfile`](Dockerfile) do projeto.
+Produção atual: **API no [Render](https://render.com)** (plano gratuito, Docker) e **banco no
+[Neon](https://neon.tech)** (PostgreSQL gerenciado). A infraestrutura do Render está descrita em
+[`render.yaml`](render.yaml) (Blueprint), e o deploy é automático a cada push na `main`, **depois que o CI passa**.
 
-1. **Banco:** no Neon, crie o projeto e copie a connection string do branch principal (a de testes deve ser
-   outro branch).
-2. **API:** crie um serviço a partir deste repositório usando o `Dockerfile` e defina as variáveis:
+### Primeira configuração
 
-   | Variável | Valor |
-   |---|---|
-   | `DATABASE_URL` | connection string do Neon (com `sslmode=require`) |
-   | `SECRET_KEY` | texto aleatório longo, ex.: `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
-   | `CORS_ORIGINS` | só se houver cliente web (ex.: Flutter Web) |
+1. **Banco (Neon):** crie o banco de produção na região **AWS US East (N. Virginia)**, a mesma do servidor
+   do Render, e copie a connection string **pooled** (com `-pooler` no host e `sslmode=require`).
+   Use um banco/branch diferente do de testes: os testes esvaziam as tabelas.
+2. **API (Render):** *New > Blueprint*, selecione este repositório e informe a `DATABASE_URL` quando o painel
+   pedir. A `SECRET_KEY` é gerada pelo próprio Render.
+3. **Verifique:** `https://<seu-servico>.onrender.com/health` deve responder `{"status": "ok"}`, e `/docs`
+   abre o Swagger. As tabelas são criadas na primeira inicialização.
 
-3. **Verifique:** `GET /health` deve responder `{"status": "ok"}`, e `/docs` abre o Swagger.
+### Observações
 
-As tabelas são criadas na primeira inicialização. Como os dados ficam no Neon, o container não precisa de
-disco persistente e pode ser recriado a qualquer momento.
-
-> Em planos gratuitos que "adormecem" o serviço (ex.: Render), a primeira requisição depois de um tempo parado
-> pode levar perto de 1 minuto. O Neon também suspende o banco ocioso, mas acorda em segundos.
+- No plano gratuito o serviço **dorme após 15 minutos sem tráfego** e leva cerca de 1 minuto para acordar.
+  Para a mesa ao vivo, abra o app alguns minutos antes da sessão ou migre para um plano pago
+  (só muda o `plan` no `render.yaml`).
+- Como os dados ficam no Neon, o container não precisa de disco persistente.
+- Para hospedar em outra plataforma (Railway, Fly.io, VPS), use o mesmo [`Dockerfile`](Dockerfile) com as
+  variáveis `DATABASE_URL` e `SECRET_KEY`.

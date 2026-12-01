@@ -1,0 +1,25 @@
+# Blueprint do Render: descreve a infraestrutura como código.
+# No painel do Render: New > Blueprint > selecione este repositório. O Render lê este arquivo,
+# pede os valores marcados com `sync: false` e cria o serviço.
+# Referência: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: projeto-rpg-api
+    runtime: docker            # constrói a imagem a partir do Dockerfile da raiz
+    plan: free                 # dorme após 15 min sem tráfego; acorda em ~1 min
+    # Fixa após a criação. Mesma região do banco de produção no Neon (AWS us-east-1),
+    # pois cada requisição faz consultas ao banco e a distância entre os dois soma latência.
+    region: virginia
+    branch: main
+    healthCheckPath: /health
+    # Só publica depois que o CI (GitHub Actions) passar no commit
+    autoDeployTrigger: checksPass
+    envVars:
+      # Connection string do Neon (branch de PRODUÇÃO, nunca o de testes). Preenchida no painel.
+      - key: DATABASE_URL
+        sync: false
+      # O Render gera um valor aleatório de 256 bits na criação (assina os tokens JWT)
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DB_POOL_MAX
+        value: "3"
