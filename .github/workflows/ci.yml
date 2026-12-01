@@ -96,9 +96,13 @@ jobs:
             sleep 1
           done
           curl -fs http://localhost:8000/health
-          curl -fs -X POST http://localhost:8000/api/v1/auth/register \
+          echo
+          # --fail-with-body: em caso de erro HTTP, mostra a resposta da API no log antes de falhar
+          # (username precisa ter 3+ caracteres e senha 6+, como no schema RegistroIn)
+          curl -sS --fail-with-body -X POST http://localhost:8000/api/v1/auth/register \
                -H "Content-Type: application/json" \
-               -d '{"username":"ci","password":"senha123"}' > /dev/null
+               -d '{"username":"ci_smoke","password":"senha123"}'
+          echo
           echo "API respondeu corretamente."
 
       - name: Logs do container (em caso de falha)
