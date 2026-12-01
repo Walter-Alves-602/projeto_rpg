@@ -79,8 +79,9 @@ class SQLitePersonagemRepository(PersonagemRepositoryPort):
         return [self._row_to_personagem(row) for row in rows]
 
     def deletar(self, personagem_id: str) -> None:
-        query = "DELETE FROM personagens WHERE id = ?"
-        self._db_manager.execute_query(query, (personagem_id,))
+        with self._db_manager.transaction() as cursor:
+            cursor.execute("DELETE FROM mesas_personagens WHERE personagem_id = ?", (personagem_id,))
+            cursor.execute("DELETE FROM personagens WHERE id = ?", (personagem_id,))
 
     def listar_por_ids(self, personagem_ids: List[str]) -> List[Personagem]:
         if not personagem_ids:
@@ -90,7 +91,12 @@ class SQLitePersonagemRepository(PersonagemRepositoryPort):
         rows = self._db_manager.fetch_all(query, personagem_ids)
         return [self._row_to_personagem(row) for row in rows]
 
-    def listar_por_mesa(self, mesa_id):
+    def listar_por_jogador(self, jogador_id: str) -> List[Personagem]:
+        query = "SELECT * FROM personagens WHERE jogador = ?"
+        rows = self._db_manager.fetch_all(query, (jogador_id,))
+        return [self._row_to_personagem(row) for row in rows]
+
+    def listar_por_mesa(self, mesa_id: str) -> List[Personagem]:
         query = """SELECT p.* FROM personagens p
                    JOIN mesas_personagens mp ON p.id = mp.personagem_id
                    WHERE mp.mesa_id = ?"""

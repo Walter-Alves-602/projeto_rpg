@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Ficha do Personagem</title>
-  <link rel="stylesheet" href="../static/style.css">  
+  <link rel="stylesheet" href="/static/style.css">  
   <script>
     function showTab(tab) {
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -54,7 +54,7 @@
             </div>
             <div>
               <label>Bônus de Proficiência</label>
-              <input class="input" type="number" value="{{ personagem.bonus_proficiencia or 2 }}" readonly />
+              <input class="input" type="number" value="{{ personagem.bonus_proficiencia }}" readonly />
             </div>
           </div>
         </div>
@@ -81,22 +81,19 @@
       <!-- habilidades -->
       <div class="card">
         <h1 class="card-title">Habilidades</h1>
-        <form id="add-habilidade-form" style="display: flex; gap: 8px; margin-bottom: 16px;"></form>
-        <input style="flex: 1;" type="text" name="titulo" placeholder="Título da Habilidade" required />
-        <input style="flex: 2;" type="text" name="descricao" placeholder="Descrição da Habilidade" required />
-        <button style="flex: 0 0 40px;" type="submit">+</button>
+        {% if personagem.pode_editar %}
+        <form id="add-habilidade-form" style="display: flex; gap: 8px; margin-bottom: 16px;">
+          <input style="flex: 1;" type="text" name="nome" placeholder="Título da Habilidade" required maxlength="100" />
+          <input style="flex: 2;" type="text" name="descricao" placeholder="Descrição da Habilidade" required maxlength="1000" />
+          <button style="flex: 0 0 40px;" type="submit">+</button>
         </form>
+        <div id="add-habilidade-erro" class="erro" role="alert" style="display:none;"></div>
+        {% endif %}
         <ul style="list-style:none; padding:0; margin:0;">
           {% for habilidade in personagem.habilidades %}
           <li style="margin-bottom:16px; border-bottom:1px solid #6366f1; padding-bottom:12px;">
             <strong style="font-size:1.1rem; color:#6366f1;">{{ habilidade.nome }}</strong><br>
             <span style="color:#e0e7ff;">{{ habilidade.descricao }}</span>
-          </li>
-          {% endfor %}
-          {% for habilidadeExtra in personagem.habilidades_extras %}
-          <li style="margin-bottom:16px; border-bottom:1px solid #6366f1; padding-bottom:12px;">
-            <strong style="font-size:1.1rem; color:#6366f1;">{{ habilidadeExtra.nome }}</strong><br>
-            <span style="color:#e0e7ff;">{{ habilidadeExtra.descricao }}</span>
           </li>
           {% endfor %}
         </ul>
@@ -108,7 +105,7 @@
         <div class="grid grid-cols-2">
           {% for pericia in personagem.pericias or [] %}
           <div class="flex justify-between items-center mb-2">
-            <span>{{ pericia.nome }}</span>
+            <span>{% if pericia.proficiente %}&#9679; {% endif %}{{ pericia.nome }}</span>
             <span class="badge">{{ pericia.valor }}</span>
           </div>
           {% endfor %}
@@ -128,7 +125,7 @@
           </div>
           <div class="barra-pv-bg">
             {% set barra_pv = ((personagem.pv_atual or 0) * 100 // (personagem.pv_max or 1)) %}
-            <div class="barra-pv-preenchimento" style="width:'{{ barra_pv }}%'"></div>
+            <div class="barra-pv-preenchimento" style="width:{{ barra_pv }}%"></div>
           </div>
         </div>
         <div class="card">
@@ -137,7 +134,7 @@
         </div>
         <div class="card">
           <div class="card-title">Iniciativa</div>
-          <div class="text-3xl font-bold text-center">{{ personagem.iniciativa or 0 }}</div>
+          <div class="text-3xl font-bold text-center">{{ personagem.iniciativa }}</div>
         </div>
       </div>
 
@@ -228,16 +225,10 @@
         <div class="scroll-area">
           {% for item in personagem.inventario or [] %}
           <div class="flex justify-between items-center mb-2 p-2" style="border:1px solid #6366f1;border-radius:6px;">
-            <div>
-              <div class="font-medium">{{ item.nome }}</div>
-              <div class="text-sm text-slate-400">{{ item.tipo }}</div>
-            </div>
-            <div class="flex items-center gap-2">
-              <button class="btn btn-outline">-</button>
-              <span class="w-8 text-center">{{ item.quantidade }}</span>
-              <button class="btn btn-outline">+</button>
-            </div>
+            <div class="font-medium">{{ item }}</div>
           </div>
+          {% else %}
+          <p>Inventário vazio.</p>
           {% endfor %}
         </div>
         <button class="btn mt-4 w-full">Adicionar Novo Item</button>
@@ -249,7 +240,7 @@
         <div class="card">
           <div class="card-title">Anotações da Sessão</div>
           <textarea class="textarea min-h-32"
-            placeholder="Escreva suas anotações aqui...">{{ personagem.anotacoes or '' }}</textarea>
+            placeholder="Escreva suas anotações aqui..."></textarea>
           <button class="btn mt-4 w-full">Salvar Anotações</button>
         </div>
         <div class="card">
@@ -265,7 +256,7 @@
             </div>
             <div class="mt-4">
               <label>Próxima Sessão</label>
-              <input class="input" type="date" value="{{ personagem.proxima_sessao or '' }}" readonly />
+              <input class="input" type="date" value="" readonly />
             </div>
           </div>
         </div>
@@ -275,21 +266,32 @@
   </div>
 </body>
 <script>
+  async function rolarDado(lados) {
+    const response = await fetch('/rolar_dado?lados=' + lados)
+    if (!response.ok) { alert('Erro ao rolar o dado.'); return }
+    const dados = await response.json()
+    alert('d' + lados + ': ' + dados.resultado)
+  }
+
   const addHabExForm = document.getElementById('add-habilidade-form')
   async function salvarNovaHabilidade(event) {
     event.preventDefault()
-    let novaHabilidade ={
-      nome: addHabExForm.nome.value,
-      descricao: addHabExForm.descricao.value
-    }
+    const erroEl = document.getElementById('add-habilidade-erro')
+    erroEl.style.display = 'none'
     const response = await fetch('/personagem/{{ personagem.id }}/adicionar_habilidade_extra', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(novaHabilidade)
+      body: new FormData(addHabExForm)
     })
+    if (response.ok) {
+      window.location.reload()
+      return
+    }
+    let mensagem = 'Não foi possível adicionar a habilidade.'
+    try { mensagem = (await response.json()).erro || mensagem } catch (e) { }
+    erroEl.textContent = mensagem
+    erroEl.style.display = 'block'
   }
-  addHabExForm.addEventListener('submit', salvarNovaHabilidade)
-
+  if (addHabExForm) addHabExForm.addEventListener('submit', salvarNovaHabilidade)
 </script>
 
 </html>

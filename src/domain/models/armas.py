@@ -27,11 +27,11 @@ class ArmaCorpoACorpo(Arma):
 class ArmaDeAtaqueDistancia(Arma):
     def __init__(
         self,
-        nome,
-        custo,
-        dano,
-        tipo_dano,
-        peso,
+        nome: str,
+        custo: str,
+        dano: str,
+        tipo_dano: str,
+        peso: float,
         alcance: str,
         municao: Optional[str] = None,
         propriedades: Optional[List[str]] = None,

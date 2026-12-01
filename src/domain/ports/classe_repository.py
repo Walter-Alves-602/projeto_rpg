@@ -1,4 +1,3 @@
-# src/infrastructure/repositories/classe_repository.py
 from abc import ABC, abstractmethod
 
 
@@ -16,4 +15,8 @@ class ClasseRepositoryPort(ABC):
         Retorna a lista de perícias disponíveis para uma classe específica.
         """
         pass
-    
+
+    @abstractmethod
+    def get_all_classe_names(self) -> list:
+        """Retorna os nomes de todas as classes disponíveis."""
+        pass

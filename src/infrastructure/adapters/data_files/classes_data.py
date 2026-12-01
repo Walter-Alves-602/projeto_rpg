@@ -46,7 +46,7 @@ _CLASSES_DATA: Dict[str, Dict[str, Any]] = {
         "pericias_disponiveis": [
             "Acrobacia", "Adestrar Animais", "Arcanismo", "Atletismo", "Atuação",
             "Enganação", "Furtividade", "História", "Intimidação", "Intuição",
-            "Investigação", "Lidar com Animais", "Medicina", "Natureza", "Percepção",
+            "Investigação", "Medicina", "Natureza", "Percepção",
             "Persuasão", "Prestidigitação", "Religião", "Sobrevivência"
         ],
         "habilidades_por_nivel": {

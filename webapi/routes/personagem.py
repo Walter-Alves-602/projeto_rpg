@@ -1,68 +1,73 @@
-from fastapi import APIRouter, Request, Path, Form
-from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
-from fastapi import Query
-from webapi.dependencies import personagem_repository, habilidades_raciais_repository, templates
+import unicodedata
+
+from fastapi import APIRouter, Depends, Form, Query, Request
+from fastapi.responses import HTMLResponse, JSONResponse
+
+from src.domain.models import Personagem, Usuario
 from src.domain.services import DiceRoller
+from src.infrastructure.adapters.data_files.pericias_data import PERICIAS
+from webapi.dependencies import exigir_usuario, gerenciar_personagem_uc, templates
 
 router = APIRouter()
 
+
+def _chave_atributo(nome: str) -> str:
+    """'Inteligência' -> 'inteligencia', 'Força' -> 'forca'."""
+    sem_acento = unicodedata.normalize("NFKD", nome).encode("ascii", "ignore").decode("ascii")
+    return sem_acento.lower()
+
+
+def _calcular_pericias(personagem: Personagem) -> list:
+    mods = personagem.modificadores_atributo
+    pericias = []
+    for nome, atributo in sorted(PERICIAS.items()):
+        proficiente = nome in personagem.pericias_escolhidas
+        valor = mods[_chave_atributo(atributo)] + (personagem.bonus_proficiencia if proficiente else 0)
+        pericias.append({"nome": nome, "valor": f"{valor:+d}", "proficiente": proficiente})
+    return pericias
+
+
 @router.get("/personagem/{personagem_id}", response_class=HTMLResponse)
-def exibir_personagem(request: Request, personagem_id: str = Path(...)):
-    usuario_id = request.cookies.get("user_id")
-    if not usuario_id:
-        return RedirectResponse(url="/login", status_code=302)
-    personagem = personagem_repository.buscar_por_id(personagem_id)
-    if not personagem:
-        return HTMLResponse("<h2>Personagem não encontrado</h2>")
-    habilidades = []
-    for h_nome in getattr(personagem, "habilidades_raciais", []):
-        desc = habilidades_raciais_repository.get_habilidade_descricao(h_nome)
-        habilidades.append({"nome": h_nome, "descricao": desc})
-    for h in getattr(personagem, "habilidades_extras", []):
-        if isinstance(h, dict):
-            habilidades.append({"nome": h.get("nome", ""), "descricao": h.get("descricao", "")})
-        else:
-            habilidades.append({"nome": str(h), "descricao": ""})
+def exibir_personagem(request: Request, personagem_id: str, usuario: Usuario = Depends(exigir_usuario)):
+    personagem = gerenciar_personagem_uc.buscar_personagem_para_usuario(personagem_id, usuario.id)
     ficha = {
-        "nome": personagem.nome,
-        "classe_nome": getattr(personagem, "classe_nome", ""),
-        "nivel": getattr(personagem, "nivel", 1),
-        "raca_nome": getattr(personagem, "raca_nome", ""),
-        "bonus_proficiencia": getattr(personagem, "bonus_proficiencia", 2),
-        "forca": getattr(personagem, "forca", 10),
-        "destreza": getattr(personagem, "destreza", 10),
-        "constituicao": getattr(personagem, "constituicao", 10),
-        "inteligencia": getattr(personagem, "inteligencia", 10),
-        "sabedoria": getattr(personagem, "sabedoria", 10),
-        "carisma": getattr(personagem, "carisma", 10),
-        "pericias": getattr(personagem, "pericias", []),
-        "pv_atual": getattr(personagem, "pv_atual", 0),
-        "pv_max": getattr(personagem, "pv_max", 0),
-        "ca": getattr(personagem, "ca", 10),
-        "iniciativa": getattr(personagem, "iniciativa", 0),
-        "magias": getattr(personagem, "magias", []),
-        "inventario": getattr(personagem, "inventario", []),
-        "anotacoes": getattr(personagem, "anotacoes", ""),
-        "xp": getattr(personagem, "xp", 0),
-        "proxima_sessao": getattr(personagem, "proxima_sessao", ""),
-        "habilidades": habilidades,
         "id": personagem.id,
+        "nome": personagem.nome,
+        "classe_nome": personagem.classe_nome,
+        "nivel": personagem.nivel,
+        "raca_nome": personagem.raca_nome,
+        "bonus_proficiencia": personagem.bonus_proficiencia,
+        **personagem.atributos,
+        "pericias": _calcular_pericias(personagem),
+        "pv_atual": personagem.pontos_de_vida_atual,
+        "pv_max": personagem.pontos_de_vida_max,
+        "ca": personagem.classe_armadura,
+        "iniciativa": f"{personagem.iniciativa:+d}",
+        "deslocamento": personagem.deslocamento,
+        "magias": [],  # Ainda não há magias associadas ao personagem no modelo
+        "inventario": personagem.inventario,
+        "xp": personagem.pontos_de_experiencia,
+        "habilidades": gerenciar_personagem_uc.obter_habilidades_com_descricao(personagem),
+        "pode_editar": gerenciar_personagem_uc.pode_editar(personagem, usuario.id),
     }
-    return templates.TemplateResponse("personagem_page.html", {"request": request, "personagem": ficha})
+    return templates.TemplateResponse(request, "personagem_page.html", {"personagem": ficha})
+
 
 @router.get("/rolar_dado")
-def rolar_dado_endpoint(lados: int = Query(...)):
-    resultado = DiceRoller.roll(lados)
+def rolar_dado_endpoint(lados: int = Query(..., ge=1, le=1000), quantidade: int = Query(1, ge=1, le=100)):
+    resultado = DiceRoller.roll(lados, quantidade)
     return JSONResponse(content={"resultado": resultado})
 
+
 @router.post("/personagem/{personagem_id}/adicionar_habilidade_extra")
-def adicionar_habilidade_extra(personagem_id: str = Path(...), nome: str = Form(...), descricao: str = Form(...)):
-    personagem = personagem_repository.buscar_por_id(personagem_id)
-    if not personagem:
-        return JSONResponse(content={"erro": "Personagem não encontrado"}, status_code=404)
-    nova_habilidade = {"nome": nome, "descricao": descricao}
-    habilidades_extras = getattr(personagem, "habilidades_extras", [])
-    habilidades_extras.append(nova_habilidade)
-    personagem.habilidades_extras = habilidades_extras
-    personagem_repository.salvar(personagem)
+def adicionar_habilidade_extra(
+    personagem_id: str,
+    usuario: Usuario = Depends(exigir_usuario),
+    nome: str = Form(..., max_length=100),
+    descricao: str = Form("", max_length=1000),
+):
+    try:
+        gerenciar_personagem_uc.adicionar_habilidade_extra(personagem_id, nome, descricao, usuario.id)
+    except ValueError as e:
+        return JSONResponse(content={"erro": str(e)}, status_code=400)
     return JSONResponse(content={"msg": "Habilidade extra adicionada com sucesso."})

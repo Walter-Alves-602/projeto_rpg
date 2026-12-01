@@ -1,58 +1,61 @@
-from fastapi import APIRouter, Request, Form
+from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
-from webapi.dependencies import raca_repository, classe_repository, gerenciar_personagem_uc, templates
+
+from src.domain.models import Usuario
+from webapi.dependencies import classe_repository, exigir_usuario, gerenciar_personagem_uc, raca_repository, templates
 
 router = APIRouter()
 
+
+def _render_form(request: Request, erro: str = None, status_code: int = 200):
+    return templates.TemplateResponse(
+        request,
+        "criar_personagem.html",
+        {
+            "erro": erro,
+            "racas": raca_repository.get_all_raca_names(),
+            "classes": classe_repository.get_all_classe_names(),
+        },
+        status_code=status_code,
+    )
+
+
 @router.get("/criar_personagem", response_class=HTMLResponse)
-def criar_personagem_form(request: Request):
-    usuario_id = request.cookies.get("user_id")
-    if not usuario_id:
-        return RedirectResponse(url="/login", status_code=302)
-    racas = raca_repository.get_all_raca_names() if hasattr(raca_repository, 'get_all_raca_names') else []
-    classes = classe_repository.get_all_classe_names() if hasattr(classe_repository, 'get_all_classe_names') else []
-    return templates.TemplateResponse("criar_personagem.html", {"request": request, "racas": racas, "classes": classes})
+def criar_personagem_form(request: Request, usuario: Usuario = Depends(exigir_usuario)):
+    return _render_form(request)
+
 
 @router.post("/criar_personagem", response_class=HTMLResponse)
-def criar_personagem_submit(request: Request,
-    nome: str = Form(...),
+def criar_personagem_submit(
+    request: Request,
+    usuario: Usuario = Depends(exigir_usuario),
+    nome: str = Form(..., max_length=60),
     raca_nome: str = Form(...),
     classe_nome: str = Form(...),
-    nivel: int = Form(...),
-    forca: int = Form(...),
-    destreza: int = Form(...),
-    constituicao: int = Form(...),
-    inteligencia: int = Form(...),
-    sabedoria: int = Form(...),
-    carisma: int = Form(...)):
-    usuario_id = request.cookies.get("user_id")
-    if not usuario_id:
-        return RedirectResponse(url="/login", status_code=302)
-    raca = raca_repository.get_raca(raca_nome)
-    if not raca:
-        erro = f"Raça '{raca_nome}' não encontrada."
-        racas = raca_repository.get_all_raca_names() if hasattr(raca_repository, 'get_all_raca_names') else []
-        classes = classe_repository.get_all_classe_names() if hasattr(classe_repository, 'get_all_classe_names') else []
-        return templates.TemplateResponse("criar_personagem.html", {"request": request, "erro": erro, "racas": racas, "classes": classes})
-    mod_atributos = raca.get("atributos", {})
+    nivel: int = Form(1),
+    forca: int = Form(10),
+    destreza: int = Form(10),
+    constituicao: int = Form(10),
+    inteligencia: int = Form(10),
+    sabedoria: int = Form(10),
+    carisma: int = Form(10),
+):
     dados = {
         "nome": nome,
-        "jogador": usuario_id,
+        "jogador": usuario.id,
         "raca_nome": raca_nome,
         "classe_nome": classe_nome,
         "nivel": nivel,
-        "forca": forca + mod_atributos.get("forca", 0),
-        "destreza": destreza + mod_atributos.get("destreza", 0),
-        "constituicao": constituicao + mod_atributos.get("constituicao", 0),
-        "inteligencia": inteligencia + mod_atributos.get("inteligencia", 0),
-        "sabedoria": sabedoria + mod_atributos.get("sabedoria", 0),
-        "carisma": carisma + mod_atributos.get("carisma", 0),
+        # Atributos base: os bônus raciais são aplicados pelo caso de uso
+        "forca": forca,
+        "destreza": destreza,
+        "constituicao": constituicao,
+        "inteligencia": inteligencia,
+        "sabedoria": sabedoria,
+        "carisma": carisma,
     }
     try:
         gerenciar_personagem_uc.criar_personagem(dados)
-    except Exception as e:
-        erro = f"Erro ao criar personagem: {str(e)}"
-        racas = raca_repository.get_all_raca_names() if hasattr(raca_repository, 'get_all_raca_names') else []
-        classes = classe_repository.get_all_classe_names() if hasattr(classe_repository, 'get_all_classe_names') else []
-        return templates.TemplateResponse("criar_personagem.html", {"request": request, "erro": erro, "racas": racas, "classes": classes})
-    return RedirectResponse(url="/user_page", status_code=302)
+    except ValueError as e:
+        return _render_form(request, erro=str(e), status_code=400)
+    return RedirectResponse(url="/user_page", status_code=303)

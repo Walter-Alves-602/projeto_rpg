@@ -35,13 +35,13 @@ _RACA_DATA = {
     },
     "Elfo": {
         "atributos": {"destreza": 2},
-        "linguas": ["Comum", "Elfico"],
+        "linguas": ["Comum", "Élfico"],
         "deslocamento": 9,
         "habilidades_raciais": ["Visão no Escuro", "Ancestralidade Feérica", "Transe"],
     },
     "Elfo Alto": {
         "atributos": {"inteligencia": 1, "destreza": 2},
-        "linguas": ["Comum", "Elfico"],
+        "linguas": ["Comum", "Élfico"],
         "deslocamento": 9,
         "habilidades_raciais": [
             "Visão no Escuro",
@@ -54,7 +54,7 @@ _RACA_DATA = {
     },
     "Elfo da Floresta": {
         "atributos": {"destreza": 2, "sabedoria": 1},
-        "linguas": ["Comum", "Elfico"],
+        "linguas": ["Comum", "Élfico"],
         "deslocamento": 9,
         "habilidades_raciais": [
             "Visão no Escuro",
@@ -67,7 +67,7 @@ _RACA_DATA = {
     },
     "Elfo Negro": {
         "atributos": {"carisma": 1, "destreza": 2},
-        "linguas": ["Comum", "Elfico", "Subterrâneo"],
+        "linguas": ["Comum", "Élfico", "Subterrâneo"],
         "deslocamento": 9,
         "habilidades_raciais": [
             "Visão no Escuro Superior",

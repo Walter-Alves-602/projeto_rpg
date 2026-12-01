@@ -8,3 +8,8 @@ class RacaRepositoryPort(ABC):
         Retorna os dados de uma raça específica.
         """
         pass
+
+    @abstractmethod
+    def get_all_raca_names(self) -> list:
+        """Retorna os nomes de todas as raças disponíveis."""
+        pass

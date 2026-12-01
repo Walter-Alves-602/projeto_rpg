@@ -199,3 +199,12 @@ a:hover {
 	left: 0;
 	top: 0;
 }
+
+.erro {
+    background: #7f1d1d;
+    color: #fee2e2;
+    border: 1px solid #f87171;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+}

@@ -1,0 +1,35 @@
+
+# <tipo>(<escopo>)!: <descrição no imperativo, minúscula, sem ponto, até 72 caracteres>
+#
+# <corpo opcional: o QUE mudou e POR QUÊ, não o como. Quebre linhas em ~72 colunas.>
+#
+# <rodapé opcional:>
+# BREAKING CHANGE: <o que quebra e como migrar>
+# Refs: #<issue>
+#
+# ------------------------------------------------------------------------
+# Tipos:
+#   feat     nova funcionalidade
+#   fix      correção de bug
+#   refactor mudança de código sem alterar comportamento
+#   perf     melhoria de desempenho
+#   test     adiciona ou corrige testes
+#   docs     somente documentação
+#   style    formatação, sem mudança de lógica
+#   build    dependências, requirements, empacotamento
+#   ci       pipelines de integração contínua
+#   chore    tarefas diversas (gitignore, configs)
+#   revert   reverte um commit anterior
+#
+# Escopos sugeridos (opcional):
+#   domain, app, infra, db, webapi, templates, deps, tests, docs
+#
+# Use "!" após o tipo/escopo quando houver mudança incompatível
+# e explique no rodapé "BREAKING CHANGE:".
+#
+# Exemplos:
+#   feat(webapi): adiciona rota para criar mesa
+#   fix(domain): corrige cálculo de PV por nível
+#   build(deps): remove dependências do Flet
+#
+# Linhas que começam com "#" são ignoradas.

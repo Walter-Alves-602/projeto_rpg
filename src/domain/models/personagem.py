@@ -1,9 +1,11 @@
 import uuid
 from typing import Dict, List
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 class Personagem(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     nome: str
     jogador: str
@@ -37,15 +39,6 @@ class Personagem(BaseModel):
     linguas: List[str] = Field(default_factory=list)
     ferramentas: List[str] = Field(default_factory=list)
 
-    # Propriedade para calcular modificadores dinamicamente
-    @property
-    def modificadores_atributo(self) -> Dict[str, int]:
-        atributos = {
-            "forca": self.forca, "destreza": self.destreza, "constituicao": self.constituicao,
-            "inteligencia": self.inteligencia, "sabedoria": self.sabedoria, "carisma": self.carisma
-        }
-        return {attr: (value - 10) // 2 for attr, value in atributos.items()}
-    
     @property
     def atributos(self) -> Dict[str, int]:
         return {
@@ -53,5 +46,24 @@ class Personagem(BaseModel):
             "inteligencia": self.inteligencia, "sabedoria": self.sabedoria, "carisma": self.carisma
         }
 
-    class Config:
-        orm_mode = True
+    @property
+    def modificadores_atributo(self) -> Dict[str, int]:
+        return {attr: calcular_modificador(valor) for attr, valor in self.atributos.items()}
+
+    @property
+    def bonus_proficiencia(self) -> int:
+        """Bônus de proficiência de D&D 5e: +2 no nível 1, +1 a cada 4 níveis."""
+        return 2 + (self.nivel - 1) // 4
+
+    @property
+    def iniciativa(self) -> int:
+        return calcular_modificador(self.destreza)
+
+    @property
+    def classe_armadura(self) -> int:
+        """CA sem armadura (10 + mod. de Destreza). Armaduras ainda não são modeladas."""
+        return 10 + calcular_modificador(self.destreza)
+
+
+def calcular_modificador(valor: int) -> int:
+    return (valor - 10) // 2

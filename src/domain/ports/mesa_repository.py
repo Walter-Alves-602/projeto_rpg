@@ -26,6 +26,11 @@ class MesaRepositoryPort(ABC):
         ...
 
     @abstractmethod
+    def remover_usuario(self, mesa_id: str, usuario_id: str) -> None:
+        """Remove um usuário da mesa, seja ele mestre ou jogador."""
+        ...
+
+    @abstractmethod
     def adicionar_mestre(self, mesa_id: str, usuario_id: str) -> None:
         ...
 

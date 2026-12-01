@@ -1,5 +1,11 @@
-from src.ui.flet_app import start_flet_app
+import os
+
+import uvicorn
 
 if __name__ == "__main__":
-    # O "viewer" pode ser "app" para desktop ou "web" para navegador.
-    start_flet_app("app")
+    uvicorn.run(
+        "webapi.main:app",
+        host=os.environ.get("HOST", "127.0.0.1"),
+        port=int(os.environ.get("PORT", "8000")),
+        reload=os.environ.get("RELOAD", "false").lower() == "true",
+    )

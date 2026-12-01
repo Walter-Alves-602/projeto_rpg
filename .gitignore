@@ -1,5 +1,4 @@
 dd-5e-livro-do-jogador-fundo-branco-biblioteca-c3a9lfica.pdf
-tests
 .vscode
 src/persistence/rpg_characters.db
 to-do.txt
@@ -26,8 +25,8 @@ coverage.xml
 cover/
 
 # Environments
-.env
-.venv
+*.env
+*.venv
 
 # LSP config files
 pyrightconfig.json

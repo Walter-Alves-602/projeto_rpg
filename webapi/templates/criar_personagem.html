@@ -3,19 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <title>Criar Personagem</title>
-    <link rel="stylesheet" href="../static/style.css">
+    <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
-    <body style="background: linear-gradient(135deg, #0f172a 0%, #6d28d9 100%); min-height:100vh;">
+<body style="background: linear-gradient(135deg, #0f172a 0%, #6d28d9 100%); min-height:100vh;">
     <div class="max-w-7xl mx-auto p-4">
     <div class="user-container card">
         <h2>Criar Novo Personagem</h2>
         {% if erro %}
-        <div>{{ erro }}</div>
+        <div class="erro" role="alert">{{ erro }}</div>
         {% endif %}
     <div class="card mb-4">
     <form method="post" action="/criar_personagem">
-    </div>
             <label for="nome">Nome</label>
             <input type="text" id="nome" name="nome" required maxlength="60" />
 
@@ -50,8 +48,10 @@
             <label for="carisma">Carisma</label>
             <input type="number" id="carisma" name="carisma" min="1" max="30" value="10" required />
 
+            <p><small>Informe os atributos base: os bônus raciais são somados automaticamente.</small></p>
             <button type="submit">Salvar</button>
         </form>
+    </div>
         <a href="/user_page">Cancelar</a>
     </div>
     </div>

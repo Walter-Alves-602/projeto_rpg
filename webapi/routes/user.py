@@ -1,35 +1,29 @@
-from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
-from webapi.dependencies import usuario_repository, templates, gerenciar_mesa_uc, gerenciar_personagem_uc
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import HTMLResponse
+
+from src.domain.models import Usuario
+from webapi.dependencies import exigir_usuario, gerenciar_mesa_uc, gerenciar_personagem_uc, templates, usuario_repository
 
 router = APIRouter()
 
+
 @router.get("/user_page", response_class=HTMLResponse)
-def user_page(request: Request):
-    usuario_id = request.cookies.get("user_id")
-    if not usuario_id:
-        return RedirectResponse(url="/login", status_code=302)
-    usuario = usuario_repository.buscar_por_id(usuario_id)
-    if not usuario:
-        response = RedirectResponse(url="/login", status_code=302)
-        response.delete_cookie("user_id")
-        return response
-    username = usuario.username
-    papel = usuario.papel.value
-    mesas = [
-        {
+def user_page(request: Request, usuario: Usuario = Depends(exigir_usuario)):
+    mesas = []
+    for m in gerenciar_mesa_uc.listar_mesas_do_usuario(usuario.id):
+        criador = usuario_repository.buscar_por_id(m.mestres[0]) if m.mestres else None
+        mesas.append({
             "id": m.id,
             "nome": m.nome,
             "descricao": m.descricao,
-            "criador": usuario_repository.buscar_por_id(m.mestres[0]).username if m.mestres and usuario_repository.buscar_por_id(m.mestres[0]) else "-" # type: ignore
-        }
-        for m in gerenciar_mesa_uc.listar_mesas_do_usuario(usuario_id)
-    ]
+            "criador": criador.username if criador else "-",
+        })
     personagens = [
         {"id": p.id, "nome": p.nome, "nivel": p.nivel, "raca": p.raca_nome, "classe": p.classe_nome}
-        for p in gerenciar_personagem_uc.listar_personagens_por_jogador(usuario_id)
+        for p in gerenciar_personagem_uc.listar_personagens_por_jogador(usuario.id)
     ]
     return templates.TemplateResponse(
+        request,
         "user_page.html",
-        {"request": request, "username": username, "papel": papel, "mesas": mesas, "personagens": personagens}
+        {"username": usuario.username, "papel": usuario.papel.value, "mesas": mesas, "personagens": personagens},
     )

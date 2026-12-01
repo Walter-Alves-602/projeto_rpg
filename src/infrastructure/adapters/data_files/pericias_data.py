@@ -1,4 +1,4 @@
-#dicionario {pericia: atributo}
+# Perícias de D&D 5e e o atributo de cada uma: {pericia: atributo}
 PERICIAS = {
     "Acrobacia": "Destreza",
     "Adestrar Animais": "Sabedoria",
@@ -11,7 +11,6 @@ PERICIAS = {
     "Intimidação": "Carisma",
     "Intuição": "Sabedoria",
     "Investigação": "Inteligência",
-    "Lidar com Animais": "Sabedoria",
     "Medicina": "Sabedoria",
     "Natureza": "Inteligência",
     "Percepção": "Sabedoria",

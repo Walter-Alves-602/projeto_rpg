@@ -32,3 +32,7 @@ class PersonagemRepositoryPort(ABC):
     @abstractmethod
     def listar_por_mesa(self, mesa_id: str) -> List[Personagem]:
         ...
+
+    @abstractmethod
+    def listar_por_jogador(self, jogador_id: str) -> List[Personagem]:
+        ...
